@@ -17,7 +17,7 @@ A smart contract holds the money and pays the pot to each member in turn. Paymen
 | Folder       | Owner     | Contains                                |
 | ------------ | --------- | --------------------------------------- |
 | `contracts/` | Prosper   | Soroban smart contract (Rust) and tests |
-| `web/`       | Olajumoke | Next.js frontend                        |
+| `web/`       | Adejumoke | Next.js frontend                        |
 | `docs/`      | TM        | Pitch deck, roadmap, designs, plan      |
 | `scripts/`   | Prosper   | Deploy and demo scripts                 |
 
