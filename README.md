@@ -34,3 +34,40 @@ Rust, Soroban, Stellar testnet, Next.js, TypeScript, Freighter wallet.
 ## Getting started
 
 Setup instructions will be added as the contract and app take shape.
+
+## Deploying to testnet
+
+Testnet only. Run these from the `contracts/` folder.
+
+**1. Create and fund an identity.** The CLI stores the secret key on your machine. Never copy it into the repo.
+
+```powershell
+stellar keys generate prosper --network testnet --fund
+stellar keys address prosper
+```
+
+**2. Build the contract to WebAssembly.**
+
+```powershell
+stellar contract build
+```
+
+**3. Deploy it.** The last line printed is the contract ID.
+
+```powershell
+stellar contract deploy --wasm target\wasm32v1-none\release\susuvault.wasm --source-account prosper --network testnet --alias susuvault
+```
+
+**4. Call a function to check it works.**
+
+```powershell
+stellar contract invoke --id susuvault --source-account prosper --network testnet -- hello --to Dev
+```
+
+Expected output: `["Hello","Dev"]`
+
+**Notes**
+
+- Every deploy creates a new contract ID. Update `SUSUVAULT_CONTRACT_ID` in your `.env` after redeploying.
+- If a command fails with `Request timeout`, the testnet server is slow. Run the same command again.
+- Never run `stellar keys show`, because it prints the secret key.
