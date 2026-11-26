@@ -1,23 +1,56 @@
 #![no_std]
-use soroban_sdk::{contract, contractimpl, vec, Env, String, Vec};
+
+mod circle;
+mod errors;
+mod storage;
+mod types;
+
+use soroban_sdk::{contract, contractimpl, Address, Env};
+
+pub use errors::ContractError;
+pub use types::{CircleInfo, CircleStatus, MemberInfo};
 
 #[contract]
 pub struct Contract;
 
-// This is a sample contract. Replace this placeholder with your own contract logic.
-// A corresponding test example is available in `test.rs`.
-//
-// For comprehensive examples, visit <https://github.com/stellar/soroban-examples>.
-// The repository includes use cases for the Stellar ecosystem, such as data storage on
-// the blockchain, token swaps, liquidity pools, and more.
-//
-// Refer to the official documentation:
-// <https://developers.stellar.org/docs/build/smart-contracts/overview>.
 #[contractimpl]
 impl Contract {
-    pub fn hello(env: Env, to: String) -> Vec<String> {
-        vec![&env, String::from_str(&env, "Hello"), to]
+    pub fn create_circle(
+        env: Env,
+        creator: Address,
+        token: Address,
+        contribution: i128,
+        max_members: u32,
+        join_deadline: u64,
+        round_duration: u64,
+    ) -> Result<u64, ContractError> {
+        circle::create_circle(
+            &env,
+            creator,
+            token,
+            contribution,
+            max_members,
+            join_deadline,
+            round_duration,
+        )
+    }
+
+    pub fn join_circle(env: Env, circle_id: u64, member: Address) -> Result<bool, ContractError> {
+        circle::join_circle(&env, circle_id, member)
+    }
+
+    pub fn get_circle(env: Env, circle_id: u64) -> Result<CircleInfo, ContractError> {
+        circle::get_circle(&env, circle_id)
+    }
+
+    pub fn get_member(
+        env: Env,
+        circle_id: u64,
+        member: Address,
+    ) -> Result<MemberInfo, ContractError> {
+        circle::get_member(&env, circle_id, member)
     }
 }
 
+#[cfg(test)]
 mod test;
