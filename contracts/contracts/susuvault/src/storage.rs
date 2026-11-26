@@ -1,0 +1,68 @@
+use soroban_sdk::{Address, Env};
+
+use crate::errors::ContractError;
+use crate::types::{CircleInfo, DataKey, MemberInfo};
+
+const DEFAULT_RELIABILITY: u32 = 100;
+
+pub(crate) fn next_circle_id(env: &Env) -> u64 {
+    let current: u64 = env
+        .storage()
+        .instance()
+        .get(&DataKey::CircleCounter)
+        .unwrap_or(0);
+    let next = current + 1;
+    env.storage().instance().set(&DataKey::CircleCounter, &next);
+    next
+}
+
+pub(crate) fn save_circle(env: &Env, circle: &CircleInfo) {
+    env.storage()
+        .persistent()
+        .set(&DataKey::Circle(circle.id), circle);
+}
+
+pub(crate) fn load_circle(env: &Env, circle_id: u64) -> Result<CircleInfo, ContractError> {
+    env.storage()
+        .persistent()
+        .get(&DataKey::Circle(circle_id))
+        .ok_or(ContractError::CircleNotFound)
+}
+
+pub(crate) fn has_member(env: &Env, circle_id: u64, member: &Address) -> bool {
+    env.storage()
+        .persistent()
+        .has(&DataKey::Member(circle_id, member.clone()))
+}
+
+pub(crate) fn save_member(env: &Env, circle_id: u64, member_info: &MemberInfo) {
+    env.storage().persistent().set(
+        &DataKey::Member(circle_id, member_info.address.clone()),
+        member_info,
+    );
+}
+
+pub(crate) fn load_member(
+    env: &Env,
+    circle_id: u64,
+    member: &Address,
+) -> Result<MemberInfo, ContractError> {
+    env.storage()
+        .persistent()
+        .get(&DataKey::Member(circle_id, member.clone()))
+        .ok_or(ContractError::NotAMember)
+}
+
+pub(crate) fn get_member_debt(env: &Env, member: &Address) -> i128 {
+    env.storage()
+        .persistent()
+        .get(&DataKey::MemberDebt(member.clone()))
+        .unwrap_or(0)
+}
+
+pub(crate) fn get_member_reliability(env: &Env, member: &Address) -> u32 {
+    env.storage()
+        .persistent()
+        .get(&DataKey::MemberReliability(member.clone()))
+        .unwrap_or(DEFAULT_RELIABILITY)
+}
