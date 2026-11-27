@@ -1,5 +1,11 @@
 export type CircleStatus = "active" | "upcoming" | "completed";
 
+export type CircleFrequency = "weekly" | "biweekly" | "monthly" | "custom";
+
+export type PayoutArrangement = "negotiation" | "fixed" | "random";
+
+export type MemberContributionStatus = "paid" | "due_soon" | "pending";
+
 export interface UserProfile {
   name: string;
   email: string;
@@ -10,21 +16,40 @@ export interface UserProfile {
 export interface CircleMemberSlot {
   slot: number;
   memberName: string;
+  isCurrentUser?: boolean;
   status: "paid" | "current" | "scheduled";
+  contributionStatus: MemberContributionStatus;
   payoutDate: string;
+  reliabilityScore?: number;
 }
 
 export interface SavingsCircle {
   id: string;
   name: string;
+  description?: string;
   creator: string;
+  createdDate: string;
+  visibility: "Invite only";
   members: number;
+  maxMembers: number;
+  memberCount: number;
   contribution: number;
-  frequency: "weekly" | "monthly";
+  frequency: CircleFrequency;
+  roundDurationSeconds: number;
+  joinDeadline: string;
+  firstContributionDate: string;
   status: CircleStatus;
   currentRound: number;
   totalRounds: number;
   payoutPosition: string;
+  expectedRound: number;
+  payoutOrder: PayoutArrangement;
+  orderLocked: boolean;
+  securityDepositEnabled: boolean;
+  securityDepositAmount: number;
+  holdbackEnabled: boolean;
+  holdbackPercent: number;
+  latePolicy: string;
   nextContributionDate: string;
   dueDateFull: string;
   dueSoon?: boolean;
@@ -53,6 +78,7 @@ export interface WalletTransaction {
   amount: number;
   direction: "credit" | "debit" | "lock";
   txHash: string;
+  circleId?: string;
 }
 
 export interface SusuState {
@@ -68,13 +94,23 @@ export interface SusuState {
 
 export interface CreateCircleInput {
   name: string;
-  contribution: number;
+  description?: string;
   members: number;
-  totalRounds: number;
-  frequency: "weekly" | "monthly";
+  contribution: number;
+  frequency: CircleFrequency;
+  roundDurationSeconds: number;
+  joinDeadline: string;
+  firstContributionDate: string;
+  payoutOrder: PayoutArrangement;
+  securityDepositEnabled: boolean;
+  securityDepositAmount: number;
+  holdbackEnabled: boolean;
+  holdbackPercent: number;
+  latePolicy: string;
 }
 
 export interface ActionResult {
   ok: boolean;
   message: string;
+  circle?: SavingsCircle;
 }

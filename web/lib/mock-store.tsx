@@ -98,14 +98,20 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
   const createCircle = useCallback(
     (input: CreateCircleInput): ActionResult => {
       if (!input.name.trim()) return { ok: false, message: "Enter a circle name." };
-      if (input.contribution < 1000) {
-        return { ok: false, message: "Minimum contribution is ₦1,000." };
+      if (input.members < 3 || input.members > 10) {
+        return { ok: false, message: "Circles must have between 3 and 10 members." };
+      }
+      if (!Number.isFinite(input.contribution) || input.contribution <= 0) {
+        return { ok: false, message: "Contribution amount must be greater than zero." };
+      }
+      if (input.roundDurationSeconds < 60) {
+        return { ok: false, message: "Round duration must be at least 60 seconds." };
       }
       const curr = getClientSnapshot();
-      const circle = buildNewCircle(input, curr.user.name);
+      const circle = buildNewCircle(input);
       commitState({ ...curr, circles: [circle, ...curr.circles] });
       showToast(`Created "${circle.name}" · Code ${circle.inviteCode}`);
-      return { ok: true, message: `Created "${circle.name}".` };
+      return { ok: true, message: `Created "${circle.name}".`, circle };
     },
     [showToast]
   );
@@ -115,13 +121,18 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
       const code = inviteCode.trim().toUpperCase();
       if (!code) return { ok: false, message: "Enter an invite code." };
       const curr = getClientSnapshot();
-      if (curr.circles.some((c) => c.inviteCode === code)) {
-        return { ok: false, message: "You are already in this circle." };
+      const existing = curr.circles.find((c) => c.inviteCode === code);
+      if (existing) {
+        return {
+          ok: false,
+          message: "You are already a member of this circle.",
+          circle: existing,
+        };
       }
-      const joined = buildJoinedCircle(code, curr.user.name);
+      const joined = buildJoinedCircle(code);
       commitState({ ...curr, circles: [joined, ...curr.circles] });
       showToast(`Joined ${joined.name}`);
-      return { ok: true, message: `Joined ${joined.name}.` };
+      return { ok: true, message: `Joined ${joined.name}.`, circle: joined };
     },
     [showToast]
   );

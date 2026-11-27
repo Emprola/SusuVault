@@ -1,16 +1,24 @@
 "use client";
-import { Suspense } from "react";
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Copy, ShieldCheck } from "lucide-react";
+import { Suspense, useState } from "react";
+import { ArrowLeft, Calendar, Clock, Copy, Users } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { formatNaira } from "@/lib/format";
+import { BrandLogo } from "@/components/BrandLogo";
+import { CircleInfoModals } from "@/components/circle-detail/CircleInfoModals";
+import { CircleMembersCard } from "@/components/circle-detail/CircleMembersCard";
+import { CircleScheduleInfoCards } from "@/components/circle-detail/CircleScheduleInfoCards";
+import { CircleSummaryCards } from "@/components/circle-detail/CircleSummaryCards";
+import { frequencyLabel } from "@/lib/format";
 import { useSusu } from "@/lib/mock-store";
 
 function CircleDetailContent() {
   const params = useParams<{ id: string }>();
   const { state, contributeToCircle, showToast } = useSusu();
+  const [showFullSchedule, setShowFullSchedule] = useState(false);
+  const [modal, setModal] = useState<"rules" | "activity" | null>(null);
+
   const circle = state.circles.find((c) => c.id === params.id);
 
   if (!circle) {
@@ -30,144 +38,91 @@ function CircleDetailContent() {
     );
   }
 
-  const pct =
-    circle.totalRounds > 0
-      ? Math.round((circle.currentRound / circle.totalRounds) * 100)
-      : 0;
+  const mySlot = circle.schedule.find((s) => s.isCurrentUser);
+  const userHasPaidRound = mySlot?.contributionStatus === "paid";
 
-  function copyInvite() {
+  function copyInviteLink() {
     if (!circle) return;
-    navigator.clipboard?.writeText(circle.inviteCode).catch(() => {});
-    showToast(`Copied invite code ${circle.inviteCode}`);
+    navigator.clipboard
+      ?.writeText(`https://susuvault.app/join/${circle.inviteCode}`)
+      .catch(() => {});
+    showToast(`Copied invite link (susuvault.app/join/${circle.inviteCode})`);
   }
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between gap-2">
-          <Link
-            href="/circles"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            My circles
-          </Link>
-          <span className="rounded-full bg-[#E0F2FE] px-3 py-1 text-[11px] font-semibold text-[#0B1120]">
-            Soroban Vault · {circle.contractAddress}
-          </span>
-        </div>
-
-        <section className="rounded-2xl bg-[#38BDF8] text-[#0B1120] p-5 space-y-4">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h1 className="text-xl font-extrabold">{circle.name}</h1>
-              <p className="text-xs text-[#0B1120]/80 mt-0.5">
-                Created by {circle.creator} · {circle.members} members
-              </p>
+      <div className="space-y-5">
+        <header className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="md:hidden">
+              <BrandLogo variant="inline" href="/dashboard" />
             </div>
-            <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold capitalize">
-              {circle.status}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 border-t border-[#0B1120]/15 pt-3.5">
-            <div>
-              <p className="text-[11px] text-[#0B1120]/75">Per round</p>
-              <p className="text-lg font-extrabold">
-                {formatNaira(circle.contribution, false)}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] text-[#0B1120]/75">Next payout pot</p>
-              <p className="text-lg font-extrabold">
-                {formatNaira(circle.nextPayoutAmount, false)}
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <div className="flex justify-between text-xs font-semibold">
-              <span>
-                Round {circle.currentRound} of {circle.totalRounds}
-              </span>
-              <span>{pct}%</span>
-            </div>
-            <div className="h-2.5 rounded-full bg-[#0B1120]/15 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#0B4DFF]"
-                style={{ width: `${Math.max(pct, 6)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            {circle.status !== "completed" && (
-              <button
-                type="button"
-                onClick={() => contributeToCircle(circle.id)}
-                className="rounded-xl bg-[#0B4DFF] py-2.5 text-xs font-semibold text-white hover:bg-[#0940D6] transition-colors"
-              >
-                Contribute {formatNaira(circle.contribution, false)}
-              </button>
-            )}
+            <Link
+              href="/circles"
+              className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to circles
+            </Link>
             <button
               type="button"
-              onClick={copyInvite}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 text-xs font-semibold text-[#0B1120] hover:bg-slate-100 transition-colors ${
-                circle.status === "completed" ? "col-span-2" : ""
-              }`}
+              onClick={copyInviteLink}
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-800/90 px-3 py-1 text-[11px] font-semibold text-[#38BDF8] hover:bg-slate-800 transition-colors"
             >
-              <Copy className="h-3.5 w-3.5" />
-              Code: {circle.inviteCode}
+              <Copy className="h-3 w-3" />
+              {circle.inviteCode}
             </button>
           </div>
-        </section>
 
-        <section className="rounded-2xl bg-[#E0F2FE] text-[#0B1120] p-4 flex items-start gap-3">
-          <ShieldCheck className="h-5 w-5 text-[#0B4DFF] shrink-0 mt-0.5" />
-          <p className="text-xs leading-relaxed">
-            <strong>Smart contract enforced:</strong> Funds go directly into the
-            Stellar Soroban vault and pay out automatically in rotation. No
-            treasurer ever touches the group&apos;s money.
-          </p>
-        </section>
-
-        <section className="space-y-2.5">
-          <h2 className="text-sm font-semibold text-white">Payout schedule</h2>
-          <div className="rounded-2xl bg-white text-[#0B1120] divide-y divide-slate-100">
-            {circle.schedule.map((slot) => (
-              <div
-                key={slot.slot}
-                className="flex items-center justify-between p-4 text-xs"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E0F2FE] font-bold text-[#0B4DFF]">
-                    {slot.slot}
-                  </span>
-                  <div>
-                    <p className="font-bold text-sm">{slot.memberName}</p>
-                    <p className="text-slate-500">{slot.payoutDate}</p>
-                  </div>
-                </div>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
-                    slot.status === "paid"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : slot.status === "current"
-                        ? "bg-sky-50 text-[#0B4DFF]"
-                        : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {slot.status === "paid" && (
-                    <CheckCircle2 className="h-3 w-3" />
-                  )}
-                  {slot.status}
-                </span>
-              </div>
-            ))}
+          <div>
+            <h1 className="text-[22px] md:text-2xl font-bold tracking-tight text-white">
+              {circle.name}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-300 mt-1">
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3 text-slate-400" />
+                Created by {circle.creator} · {circle.createdDate}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Users className="h-3 w-3 text-slate-400" />
+                {circle.maxMembers} members
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="h-3 w-3 text-slate-400" />
+                {frequencyLabel(circle.frequency)}
+              </span>
+            </div>
           </div>
-        </section>
+        </header>
+
+        <CircleSummaryCards
+          circle={circle}
+          userHasPaidRound={userHasPaidRound}
+          onContribute={() => contributeToCircle(circle.id)}
+          onToggleSchedule={() => setShowFullSchedule((prev) => !prev)}
+        />
+
+        <CircleMembersCard
+          maxMembers={circle.maxMembers}
+          memberCount={circle.memberCount}
+          schedule={circle.schedule}
+        />
+
+        <CircleScheduleInfoCards
+          circle={circle}
+          showFullSchedule={showFullSchedule}
+          onToggleSchedule={() => setShowFullSchedule((prev) => !prev)}
+          onOpenRules={() => setModal("rules")}
+          onOpenActivity={() => setModal("activity")}
+        />
       </div>
+
+      <CircleInfoModals
+        mode={modal}
+        circle={circle}
+        transactions={state.transactions}
+        onClose={() => setModal(null)}
+      />
     </AppShell>
   );
 }

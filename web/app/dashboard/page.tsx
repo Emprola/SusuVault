@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Plus, Users } from "lucide-react";
+import { ActiveCirclesList } from "@/components/ActiveCirclesList";
 import { AppShell } from "@/components/AppShell";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CircleModals } from "@/components/CircleModals";
@@ -56,16 +57,15 @@ export default function DashboardPage() {
         />
 
         <section className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => setModal("create")}
+          <Link
+            href="/circles/create"
             className="rounded-xl bg-[#0B4DFF] text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#0940D6] transition-colors shadow-md shadow-[#0B4DFF]/20"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#0B4DFF]">
               <Plus className="h-4 w-4" strokeWidth={2.5} />
             </span>
             <span className="text-xs font-semibold">Create a circle</span>
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -120,63 +120,7 @@ export default function DashboardPage() {
           </section>
         )}
 
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">
-              My active circles
-            </h2>
-            <Link
-              href="/circles"
-              className="text-xs font-medium text-[#38BDF8] hover:underline"
-            >
-              See all
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {activeCircles.map((circle) => {
-              const pct =
-                circle.totalRounds > 0
-                  ? Math.round((circle.currentRound / circle.totalRounds) * 100)
-                  : 0;
-              return (
-                <Link
-                  key={circle.id}
-                  href={`/circles/${circle.id}`}
-                  className="block rounded-2xl bg-white text-[#0B1120] p-4 space-y-2.5 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-bold">{circle.name}</p>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        {formatNaira(circle.contribution, false)}{" "}
-                        {circle.frequency}
-                      </p>
-                    </div>
-                    <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
-                      Active
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] text-slate-500">
-                      <span>
-                        Round {circle.currentRound} of {circle.totalRounds}
-                      </span>
-                      <span className="font-semibold text-[#0B1120]">
-                        {pct}%
-                      </span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#38BDF8]"
-                        style={{ width: `${Math.max(pct, 6)}%` }}
-                      />
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+        <ActiveCirclesList circles={activeCircles} />
 
         {nextPayoutCircle && (
           <section className="space-y-2.5">

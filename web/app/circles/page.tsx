@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Users } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
@@ -146,13 +147,12 @@ export default function CirclesPage() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setModal("create")}
-              className="rounded-full bg-[#0B4DFF] py-2.5 text-xs font-semibold text-white hover:bg-[#0940D6] transition-colors"
+            <Link
+              href="/circles/create"
+              className="rounded-full bg-[#0B4DFF] py-2.5 text-center text-xs font-semibold text-white hover:bg-[#0940D6] transition-colors"
             >
               Create circle
-            </button>
+            </Link>
             <button
               type="button"
               onClick={() => setModal("join")}
