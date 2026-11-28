@@ -58,6 +58,23 @@ impl Contract {
     pub fn confirm_order(env: Env, circle_id: u64, member: Address) -> Result<bool, ContractError> {
         circle::confirm_order(&env, circle_id, member)
     }
+
+    pub fn cancel_and_refund(
+        env: Env,
+        circle_id: u64,
+        caller: Address,
+    ) -> Result<(), ContractError> {
+        circle::cancel_and_refund(&env, circle_id, caller)
+    }
+
+    pub fn settle_missed(
+        env: Env,
+        circle_id: u64,
+        caller: Address,
+        defaulter: Address,
+    ) -> Result<(), ContractError> {
+        circle::settle_missed(&env, circle_id, caller, defaulter)
+    }
 }
 
 #[cfg(test)]

@@ -49,4 +49,5 @@ pub enum DataKey {
     CircleMembers(u64),
     MemberDebt(Address),
     MemberReliability(Address),
+    RoundSettled(u64, u32, Address),
 }

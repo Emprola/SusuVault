@@ -21,4 +21,7 @@ pub enum ContractError {
     RecipientNotFound = 15,
     InvalidCircleState = 16,
     AlreadyConfirmed = 17,
+    DeadlineNotReached = 18,
+    GracePeriodNotElapsed = 19,
+    AlreadyContributedOrSettled = 20,
 }
