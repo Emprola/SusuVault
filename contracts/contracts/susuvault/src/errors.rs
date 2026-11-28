@@ -15,4 +15,8 @@ pub enum ContractError {
     AlreadyMember = 9,
     HasOutstandingDebt = 10,
     NotAMember = 11,
+    CircleNotActive = 12,
+    AlreadyContributed = 13,
+    RoundDeadlinePassed = 14,
+    RecipientNotFound = 15,
 }

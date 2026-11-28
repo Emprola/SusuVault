@@ -3,7 +3,7 @@
 use super::*;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
-    Address, Env,
+    token, Address, Env,
 };
 
 fn setup_env() -> (Env, ContractClient<'static>, Address, Address) {
@@ -109,4 +109,111 @@ fn rejects_duplicate_late_and_full_joins() {
 
     let late_err = client.try_join_circle(&c2, &m1).unwrap_err().unwrap();
     assert_eq!(late_err, ContractError::DeadlinePassed);
+}
+
+fn setup_token_and_circle(
+    env: &Env,
+    client: &ContractClient<'_>,
+    creator: &Address,
+    m1: &Address,
+    m2: &Address,
+    m3: &Address,
+    contribution: i128,
+    mint_amount: i128,
+) -> (Address, u64) {
+    let token_addr = env
+        .register_stellar_asset_contract_v2(creator.clone())
+        .address();
+    let admin_client = token::StellarAssetClient::new(env, &token_addr);
+    admin_client.mint(m1, &mint_amount);
+    admin_client.mint(m2, &mint_amount);
+    admin_client.mint(m3, &mint_amount);
+
+    let circle_id = client.create_circle(creator, &token_addr, &contribution, &3, &2_000, &120);
+    client.join_circle(&circle_id, m1);
+    client.join_circle(&circle_id, m2);
+    client.join_circle(&circle_id, m3);
+
+    (token_addr, circle_id)
+}
+
+#[test]
+fn round_contributions_trigger_automatic_payout_and_complete_circle() {
+    let (env, client, creator, _token) = setup_env();
+    let m1 = Address::generate(&env);
+    let m2 = Address::generate(&env);
+    let m3 = Address::generate(&env);
+
+    let (token_addr, circle_id) =
+        setup_token_and_circle(&env, &client, &creator, &m1, &m2, &m3, 5_000, 15_000);
+    let token_client = token::TokenClient::new(&env, &token_addr);
+
+    assert_eq!(client.contribute(&circle_id, &m1), false);
+    assert_eq!(
+        client.get_member(&circle_id, &m1).contributed_current_round,
+        true
+    );
+    assert_eq!(client.contribute(&circle_id, &m2), false);
+    assert_eq!(client.contribute(&circle_id, &m3), true);
+
+    assert_eq!(token_client.balance(&m1), 25_000);
+    assert_eq!(token_client.balance(&m2), 10_000);
+    assert_eq!(token_client.balance(&m3), 10_000);
+    assert_eq!(token_client.balance(&client.address), 0);
+
+    let r2 = client.get_circle(&circle_id);
+    assert_eq!(r2.status, CircleStatus::Active);
+    assert_eq!(r2.current_round, 2);
+    assert_eq!(r2.round_deadline, 1_120);
+    assert_eq!(
+        client.get_member(&circle_id, &m1).contributed_current_round,
+        false
+    );
+
+    assert_eq!(client.contribute(&circle_id, &m1), false);
+    assert_eq!(client.contribute(&circle_id, &m2), false);
+    assert_eq!(client.contribute(&circle_id, &m3), true);
+    assert_eq!(token_client.balance(&m2), 20_000);
+
+    assert_eq!(client.contribute(&circle_id, &m1), false);
+    assert_eq!(client.contribute(&circle_id, &m2), false);
+    assert_eq!(client.contribute(&circle_id, &m3), true);
+    assert_eq!(token_client.balance(&m3), 15_000);
+
+    let completed = client.get_circle(&circle_id);
+    assert_eq!(completed.status, CircleStatus::Completed);
+}
+
+#[test]
+fn rejects_invalid_contributions_and_expired_round_deadline() {
+    let (env, client, creator, token) = setup_env();
+    let m1 = Address::generate(&env);
+    let m2 = Address::generate(&env);
+    let m3 = Address::generate(&env);
+
+    let open_circle = client.create_circle(&creator, &token, &1_000, &3, &2_000, &120);
+    client.join_circle(&open_circle, &m1);
+    let not_active_err = client
+        .try_contribute(&open_circle, &m1)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(not_active_err, ContractError::CircleNotActive);
+
+    let (token_addr, active_circle) =
+        setup_token_and_circle(&env, &client, &creator, &m1, &m2, &m3, 1_000, 5_000);
+    let _ = token_addr;
+
+    client.contribute(&active_circle, &m1);
+    let dup_err = client
+        .try_contribute(&active_circle, &m1)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(dup_err, ContractError::AlreadyContributed);
+
+    env.ledger().set_timestamp(1_121);
+    let late_err = client
+        .try_contribute(&active_circle, &m2)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(late_err, ContractError::RoundDeadlinePassed);
 }

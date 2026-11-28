@@ -50,6 +50,10 @@ impl Contract {
     ) -> Result<MemberInfo, ContractError> {
         circle::get_member(&env, circle_id, member)
     }
+
+    pub fn contribute(env: Env, circle_id: u64, member: Address) -> Result<bool, ContractError> {
+        circle::contribute(&env, circle_id, member)
+    }
 }
 
 #[cfg(test)]
