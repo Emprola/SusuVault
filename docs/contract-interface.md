@@ -48,25 +48,28 @@ Status: Buildathon baseline specification for team alignment (Adejumoke & TM) �
 
 ## Error Codes (`ContractError`)
 
-| Code | Variant               | Meaning                                            |
-| :--- | :-------------------- | :------------------------------------------------- |
-| `1`  | `InvalidMemberCount`  | `max_members` is outside `3..=10`                  |
-| `2`  | `InvalidAmount`       | `contribution <= 0`                                |
-| `3`  | `InvalidDeadline`     | `join_deadline <= current_timestamp`               |
-| `4`  | `InvalidDuration`     | `round_duration < 60`                              |
-| `5`  | `CircleNotFound`      | No circle exists for `circle_id`                   |
-| `6`  | `CircleNotOpen`       | Circle status is not `Open`                        |
-| `7`  | `DeadlinePassed`      | Current ledger timestamp exceeds `join_deadline`   |
-| `8`  | `CircleFull`          | Circle has already reached `max_members`           |
-| `9`  | `AlreadyMember`       | Address has already joined this circle             |
-| `10` | `HasOutstandingDebt`  | Member has `debt > 0` from a prior circle          |
-| `11` | `NotAMember`          | Address is not a member of this circle             |
-| `12` | `CircleNotActive`     | Circle status is not `Active`                      |
-| `13` | `AlreadyContributed`  | Member has already contributed in `current_round`  |
-| `14` | `RoundDeadlinePassed` | Current ledger timestamp exceeds `round_deadline`  |
-| `15` | `RecipientNotFound`   | No member matches the active round payout position |
-
-_(Additional error variants for `confirm_order`, `settle_missed`, and `cancel_and_refund` will be appended sequentially starting at `16` as those functions are implemented.)_
+| Code | Variant                       | Meaning                                                  |
+| :--- | :---------------------------- | :------------------------------------------------------- |
+| `1`  | `InvalidMemberCount`          | `max_members` is outside `3..=10`                        |
+| `2`  | `InvalidAmount`               | `contribution <= 0`                                      |
+| `3`  | `InvalidDeadline`             | `join_deadline <= current_timestamp`                     |
+| `4`  | `InvalidDuration`             | `round_duration < 60`                                    |
+| `5`  | `CircleNotFound`              | No circle exists for `circle_id`                         |
+| `6`  | `CircleNotOpen`               | Circle status is not `Open`                              |
+| `7`  | `DeadlinePassed`              | Current ledger timestamp exceeds `join_deadline`         |
+| `8`  | `CircleFull`                  | Circle has already reached `max_members`                 |
+| `9`  | `AlreadyMember`               | Address has already joined this circle                   |
+| `10` | `HasOutstandingDebt`          | Member has `debt > 0` from a prior circle                |
+| `11` | `NotAMember`                  | Address is not a member of this circle                   |
+| `12` | `CircleNotActive`             | Circle status is not `Active`                            |
+| `13` | `AlreadyContributed`          | Member has already contributed in `current_round`        |
+| `14` | `RoundDeadlinePassed`         | Current ledger timestamp exceeds `round_deadline`        |
+| `15` | `RecipientNotFound`           | No member matches the active round payout position       |
+| `16` | `InvalidCircleState`          | Circle status is invalid for order confirmation          |
+| `17` | `AlreadyConfirmed`            | Member or circle has already confirmed/locked order      |
+| `18` | `DeadlineNotReached`          | Current ledger timestamp has not passed `join_deadline`  |
+| `19` | `GracePeriodNotElapsed`       | Current ledger timestamp is before or at grace cutoff    |
+| `20` | `AlreadyContributedOrSettled` | Member already contributed or was settled for this round |
 
 ## Functions
 
@@ -105,4 +108,62 @@ Returns the current `CircleInfo` for `circle_id`.
 - **Inputs:** `circle_id: u64`
 - **Output:** `Result<CircleInfo, ContractError>`
 - **Authorization:** None (read-only)
-- \*\*
+- **Errors:** `CircleNotFound`
+
+### 4. `get_member` — _Implemented_
+
+Returns the `MemberInfo` for `member` in `circle_id`.
+
+- **Inputs:** `circle_id: u64`, `member: Address`
+- **Output:** `Result<MemberInfo, ContractError>`
+- **Authorization:** None (read-only)
+- **Errors:** `CircleNotFound`, `NotAMember`
+
+### 5. `confirm_order` — _Implemented_
+
+Records a member's confirmation of the payout order and locks it once all members have confirmed.
+
+- **Inputs:**
+  - `circle_id: u64`
+  - `member: Address`
+- **Output:** `Result<bool, ContractError>` (`true` when `order_locked` becomes `true`)
+- **Authorization:** `member.require_auth()`
+- **Errors:** `CircleNotFound`, `NotAMember`, `InvalidCircleState`, `AlreadyConfirmed`
+- **State Transition:** Sets `confirmed_order = true` for `member`; sets `order_locked = true` if all members have confirmed.
+
+### 6. `contribute` — _Implemented_
+
+Transfers `contribution_amount` from `member` to the contract for the active round and triggers payout once all members have contributed.
+
+- **Inputs:**
+  - `circle_id: u64`
+  - `member: Address`
+- **Output:** `Result<bool, ContractError>` (`true` if payout was executed for this round)
+- **Authorization:** `member.require_auth()` plus token transfer authorization
+- **Errors:** `CircleNotFound`, `CircleNotActive`, `NotAMember`, `AlreadyContributed`, `RoundDeadlinePassed`, `RecipientNotFound` (token `Client::transfer` panics on insufficient balance or token errors)
+- **State Transition:** Marks `contributed_current_round = true` and transfers tokens. When all members have contributed for `current_round`, transfers `pot_amount` to the round's payout recipient, resets round flags, and either increments `current_round` with a new `round_deadline` or sets `status = Completed`.
+
+### 7. `settle_missed` — _Implemented_
+
+Handles a member who failed to contribute by `round_deadline + grace_period`.
+
+- **Inputs:**
+  - `circle_id: u64`
+  - `caller: Address`
+  - `defaulter: Address`
+- **Output:** `Result<(), ContractError>`
+- **Authorization:** `caller.require_auth()`
+- **Errors:** `CircleNotFound`, `CircleNotActive`, `NotAMember`, `GracePeriodNotElapsed`, `AlreadyContributedOrSettled`
+- **State Transition:** Verifies current timestamp is past `round_deadline + grace_period`, adds `contribution_amount` to `defaulter.debt` (and updates persistent member debt), reduces `defaulter.reliability_score` (floored at `0` and updated in persistent member reliability), and marks the member settled for the round.
+
+### 8. `cancel_and_refund` — _Implemented_
+
+Cancels an `Open` circle whose `join_deadline` has passed without reaching `max_members`, refunding any escrowed contributions.
+
+- **Inputs:**
+  - `circle_id: u64`
+  - `caller: Address`
+- **Output:** `Result<(), ContractError>`
+- **Authorization:** `caller.require_auth()`
+- **Errors:** `CircleNotFound`, `CircleNotOpen`, `DeadlineNotReached`
+- **State Transition:** Refunds any held tokens and sets `status = Cancelled`.
