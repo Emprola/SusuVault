@@ -198,3 +198,41 @@ pub(crate) fn contribute(
     storage::save_circle(env, &circle);
     Ok(true)
 }
+
+pub(crate) fn confirm_order(
+    env: &Env,
+    circle_id: u64,
+    member: Address,
+) -> Result<bool, ContractError> {
+    member.require_auth();
+
+    let mut circle = storage::load_circle(env, circle_id)?;
+    if circle.status == CircleStatus::Completed || circle.status == CircleStatus::Cancelled {
+        return Err(ContractError::InvalidCircleState);
+    }
+
+    let mut member_info = storage::load_member(env, circle_id, &member)?;
+    if member_info.confirmed_order || circle.order_locked {
+        return Err(ContractError::AlreadyConfirmed);
+    }
+
+    member_info.confirmed_order = true;
+    storage::save_member(env, circle_id, &member_info);
+
+    let member_addresses = storage::load_circle_members(env, circle_id);
+    let all_confirmed = circle.member_count == circle.max_members
+        && member_addresses.iter().all(|addr| {
+            storage::load_member(env, circle_id, &addr)
+                .map(|info| info.confirmed_order)
+                .unwrap_or(false)
+        });
+
+    if all_confirmed {
+        circle.order_locked = true;
+        storage::save_circle(env, &circle);
+        return Ok(true);
+    }
+
+    storage::save_circle(env, &circle);
+    Ok(false)
+}

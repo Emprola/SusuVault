@@ -19,4 +19,6 @@ pub enum ContractError {
     AlreadyContributed = 13,
     RoundDeadlinePassed = 14,
     RecipientNotFound = 15,
+    InvalidCircleState = 16,
+    AlreadyConfirmed = 17,
 }

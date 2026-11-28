@@ -217,3 +217,53 @@ fn rejects_invalid_contributions_and_expired_round_deadline() {
         .unwrap();
     assert_eq!(late_err, ContractError::RoundDeadlinePassed);
 }
+
+#[test]
+fn confirm_order_locks_when_all_members_confirm() {
+    let (env, client, creator, token) = setup_env();
+    let m1 = Address::generate(&env);
+    let m2 = Address::generate(&env);
+    let m3 = Address::generate(&env);
+
+    let circle_id = client.create_circle(&creator, &token, &5_000, &3, &2_000, &120);
+    client.join_circle(&circle_id, &m1);
+    client.join_circle(&circle_id, &m2);
+    client.join_circle(&circle_id, &m3);
+
+    assert_eq!(client.confirm_order(&circle_id, &m1), false);
+    assert_eq!(client.get_member(&circle_id, &m1).confirmed_order, true);
+    assert_eq!(client.get_circle(&circle_id).order_locked, false);
+
+    assert_eq!(client.confirm_order(&circle_id, &m2), false);
+    assert_eq!(client.get_circle(&circle_id).order_locked, false);
+
+    assert_eq!(client.confirm_order(&circle_id, &m3), true);
+    assert_eq!(client.get_circle(&circle_id).order_locked, true);
+}
+
+#[test]
+fn rejects_duplicate_and_non_member_order_confirmations() {
+    let (env, client, creator, token) = setup_env();
+    let m1 = Address::generate(&env);
+    let m2 = Address::generate(&env);
+    let m3 = Address::generate(&env);
+    let outsider = Address::generate(&env);
+
+    let circle_id = client.create_circle(&creator, &token, &5_000, &3, &2_000, &120);
+    client.join_circle(&circle_id, &m1);
+    client.join_circle(&circle_id, &m2);
+    client.join_circle(&circle_id, &m3);
+
+    let outsider_err = client
+        .try_confirm_order(&circle_id, &outsider)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(outsider_err, ContractError::NotAMember);
+
+    client.confirm_order(&circle_id, &m1);
+    let dup_err = client
+        .try_confirm_order(&circle_id, &m1)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(dup_err, ContractError::AlreadyConfirmed);
+}
