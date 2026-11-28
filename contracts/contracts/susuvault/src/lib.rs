@@ -54,6 +54,10 @@ impl Contract {
     pub fn contribute(env: Env, circle_id: u64, member: Address) -> Result<bool, ContractError> {
         circle::contribute(&env, circle_id, member)
     }
+
+    pub fn confirm_order(env: Env, circle_id: u64, member: Address) -> Result<bool, ContractError> {
+        circle::confirm_order(&env, circle_id, member)
+    }
 }
 
 #[cfg(test)]
