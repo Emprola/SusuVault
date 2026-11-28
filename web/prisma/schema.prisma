@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CircleStatus {
+  FORMING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum MemberStatus {
+  ACTIVE
+  DEFAULTED
+  COMPLETED
+}
+
+enum TransactionType {
+  TOPUP
+  CONTRIBUTION
+  PAYOUT
+  REFUND
+  DEBT_SETTLEMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+model User {
+  id             String          @id @default(cuid())
+  fullName       String
+  email          String?         @unique
+  phone          String?         @unique
+  passwordHash   String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  wallet         Wallet?
+  createdCircles Circle[]        @relation("CircleCreator")
+  memberships    CircleMember[]
+  fundingRecords FundingRecord[]
+  transactions   Transaction[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  publicKey       String   @unique
+  encryptedSecret String
+  iv              String
+  authTag         String
+  network         String   @default("testnet")
+  activated       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallets")
+}
+
+model Circle {
+  id                 String         @id @default(cuid())
+  onChainId          BigInt?        @unique
+  inviteCode         String         @unique
+  name               String
+  description        String?
+  contributionNgn    Int
+  tokenAmountStroops BigInt
+  frequencyDays      Int
+  maxMembers         Int
+  status             CircleStatus   @default(FORMING)
+  creatorId          String
+  txHash             String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  creator            User           @relation("CircleCreator", fields: [creatorId], references: [id])
+  members            CircleMember[]
+  transactions       Transaction[]
+
+  @@map("circles")
+}
+
+model CircleMember {
+  id         String       @id @default(cuid())
+  circleId   String
+  userId     String
+  payoutSlot Int?
+  status     MemberStatus @default(ACTIVE)
+  joinedAt   DateTime     @default(now())
+  circle     Circle       @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([circleId, userId])
+  @@map("circle_members")
+}
+
+model FundingRecord {
+  id                 String            @id @default(cuid())
+  userId             String
+  amountNgn          Int
+  tokenAmountStroops BigInt
+  exchangeRate       Int
+  txHash             String?           @unique
+  status             TransactionStatus @default(PENDING)
+  createdAt          DateTime          @default(now())
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("funding_records")
+}
+
+model Transaction {
+  id                 String            @id @default(cuid())
+  userId             String
+  circleId           String?
+  type               TransactionType
+  amountNgn          Int
+  tokenAmountStroops BigInt
+  txHash             String?
+  status             TransactionStatus @default(PENDING)
+  note               String?
+  createdAt          DateTime          @default(now())
+  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  circle             Circle?           @relation(fields: [circleId], references: [id], onDelete: SetNull)
+
+  @@map("transactions")
+}
