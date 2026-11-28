@@ -1,4 +1,4 @@
-use soroban_sdk::{Address, Env};
+use soroban_sdk::{Address, Env, Vec};
 
 use crate::errors::ContractError;
 use crate::types::{CircleInfo, DataKey, MemberInfo};
@@ -65,4 +65,19 @@ pub(crate) fn get_member_reliability(env: &Env, member: &Address) -> u32 {
         .persistent()
         .get(&DataKey::MemberReliability(member.clone()))
         .unwrap_or(DEFAULT_RELIABILITY)
+}
+
+pub(crate) fn load_circle_members(env: &Env, circle_id: u64) -> Vec<Address> {
+    env.storage()
+        .persistent()
+        .get(&DataKey::CircleMembers(circle_id))
+        .unwrap_or_else(|| Vec::new(env))
+}
+
+pub(crate) fn add_circle_member(env: &Env, circle_id: u64, member: &Address) {
+    let mut members = load_circle_members(env, circle_id);
+    members.push_back(member.clone());
+    env.storage()
+        .persistent()
+        .set(&DataKey::CircleMembers(circle_id), &members);
 }

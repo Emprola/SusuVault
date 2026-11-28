@@ -1,4 +1,4 @@
-use soroban_sdk::{Address, Env};
+use soroban_sdk::{token::TokenClient, Address, Env};
 
 use crate::errors::ContractError;
 use crate::storage;
@@ -99,6 +99,7 @@ pub(crate) fn join_circle(
     };
 
     storage::save_member(env, circle_id, &member_info);
+    storage::add_circle_member(env, circle_id, &member_info.address);
 
     circle.member_count = next_count;
     let activated = circle.member_count == circle.max_members;
@@ -123,4 +124,77 @@ pub(crate) fn get_member(
 ) -> Result<MemberInfo, ContractError> {
     let _ = storage::load_circle(env, circle_id)?;
     storage::load_member(env, circle_id, &member)
+}
+
+pub(crate) fn contribute(
+    env: &Env,
+    circle_id: u64,
+    member: Address,
+) -> Result<bool, ContractError> {
+    member.require_auth();
+
+    let mut circle = storage::load_circle(env, circle_id)?;
+    if circle.status != CircleStatus::Active {
+        return Err(ContractError::CircleNotActive);
+    }
+    if env.ledger().timestamp() > circle.round_deadline {
+        return Err(ContractError::RoundDeadlinePassed);
+    }
+
+    let mut member_info = storage::load_member(env, circle_id, &member)?;
+    if member_info.contributed_current_round {
+        return Err(ContractError::AlreadyContributed);
+    }
+
+    let token_client = TokenClient::new(env, &circle.token);
+    token_client.transfer(
+        &member,
+        &env.current_contract_address(),
+        &circle.contribution_amount,
+    );
+
+    member_info.contributed_current_round = true;
+    storage::save_member(env, circle_id, &member_info);
+
+    let member_addresses = storage::load_circle_members(env, circle_id);
+    let mut all_contributed = true;
+    let mut recipient: Option<Address> = None;
+
+    for addr in member_addresses.iter() {
+        let info = storage::load_member(env, circle_id, &addr)?;
+        if info.payout_position == circle.current_round {
+            recipient = Some(info.address.clone());
+        }
+        if !info.contributed_current_round {
+            all_contributed = false;
+        }
+    }
+
+    if !all_contributed {
+        storage::save_circle(env, &circle);
+        return Ok(false);
+    }
+
+    let payout_recipient = recipient.ok_or(ContractError::RecipientNotFound)?;
+    token_client.transfer(
+        &env.current_contract_address(),
+        &payout_recipient,
+        &circle.pot_amount,
+    );
+
+    for addr in member_addresses.iter() {
+        let mut info = storage::load_member(env, circle_id, &addr)?;
+        info.contributed_current_round = false;
+        storage::save_member(env, circle_id, &info);
+    }
+
+    if circle.current_round < circle.max_members {
+        circle.current_round += 1;
+        circle.round_deadline = env.ledger().timestamp() + circle.round_duration;
+    } else {
+        circle.status = CircleStatus::Completed;
+    }
+
+    storage::save_circle(env, &circle);
+    Ok(true)
 }
