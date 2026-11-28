@@ -81,3 +81,29 @@ pub(crate) fn add_circle_member(env: &Env, circle_id: u64, member: &Address) {
         .persistent()
         .set(&DataKey::CircleMembers(circle_id), &members);
 }
+
+pub(crate) fn set_member_debt(env: &Env, member: &Address, debt: i128) {
+    env.storage()
+        .persistent()
+        .set(&DataKey::MemberDebt(member.clone()), &debt);
+}
+
+pub(crate) fn set_member_reliability(env: &Env, member: &Address, reliability_score: u32) {
+    env.storage().persistent().set(
+        &DataKey::MemberReliability(member.clone()),
+        &reliability_score,
+    );
+}
+
+pub(crate) fn is_round_settled(env: &Env, circle_id: u64, round: u32, member: &Address) -> bool {
+    env.storage()
+        .persistent()
+        .has(&DataKey::RoundSettled(circle_id, round, member.clone()))
+}
+
+pub(crate) fn mark_round_settled(env: &Env, circle_id: u64, round: u32, member: &Address) {
+    env.storage().persistent().set(
+        &DataKey::RoundSettled(circle_id, round, member.clone()),
+        &true,
+    );
+}

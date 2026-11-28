@@ -8,6 +8,7 @@ const MIN_MEMBERS: u32 = 3;
 const MAX_MEMBERS: u32 = 10;
 const MIN_ROUND_DURATION: u64 = 60;
 const MIN_GRACE_PERIOD: u64 = 30;
+const RELIABILITY_PENALTY: u32 = 15;
 
 pub(crate) fn create_circle(
     env: &Env,
@@ -235,4 +236,89 @@ pub(crate) fn confirm_order(
 
     storage::save_circle(env, &circle);
     Ok(false)
+}
+
+pub(crate) fn cancel_and_refund(
+    env: &Env,
+    circle_id: u64,
+    caller: Address,
+) -> Result<(), ContractError> {
+    caller.require_auth();
+
+    let mut circle = storage::load_circle(env, circle_id)?;
+    if circle.status != CircleStatus::Open {
+        return Err(ContractError::CircleNotOpen);
+    }
+    if env.ledger().timestamp() <= circle.join_deadline {
+        return Err(ContractError::DeadlineNotReached);
+    }
+
+    let member_addresses = storage::load_circle_members(env, circle_id);
+    let token_client = TokenClient::new(env, &circle.token);
+    let mut escrow_balance = token_client.balance(&env.current_contract_address());
+
+    for addr in member_addresses.iter() {
+        let mut info = storage::load_member(env, circle_id, &addr)?;
+        if info.contributed_current_round || escrow_balance >= circle.contribution_amount {
+            let refund_amount = if escrow_balance >= circle.contribution_amount {
+                circle.contribution_amount
+            } else {
+                escrow_balance
+            };
+            if refund_amount > 0 {
+                token_client.transfer(
+                    &env.current_contract_address(),
+                    &info.address,
+                    &refund_amount,
+                );
+                escrow_balance -= refund_amount;
+            }
+            info.contributed_current_round = false;
+            storage::save_member(env, circle_id, &info);
+        }
+    }
+
+    circle.status = CircleStatus::Cancelled;
+    storage::save_circle(env, &circle);
+    Ok(())
+}
+pub(crate) fn settle_missed(
+    env: &Env,
+    circle_id: u64,
+    caller: Address,
+    defaulter: Address,
+) -> Result<(), ContractError> {
+    caller.require_auth();
+
+    let circle = storage::load_circle(env, circle_id)?;
+    if circle.status != CircleStatus::Active {
+        return Err(ContractError::CircleNotActive);
+    }
+
+    let settle_cutoff = circle.round_deadline.saturating_add(circle.grace_period);
+    if env.ledger().timestamp() <= settle_cutoff {
+        return Err(ContractError::GracePeriodNotElapsed);
+    }
+
+    let mut defaulter_info = storage::load_member(env, circle_id, &defaulter)?;
+    if defaulter_info.contributed_current_round
+        || storage::is_round_settled(env, circle_id, circle.current_round, &defaulter)
+    {
+        return Err(ContractError::AlreadyContributedOrSettled);
+    }
+
+    let updated_debt = defaulter_info.debt + circle.contribution_amount;
+    let updated_reliability = defaulter_info
+        .reliability_score
+        .saturating_sub(RELIABILITY_PENALTY);
+
+    defaulter_info.debt = updated_debt;
+    defaulter_info.reliability_score = updated_reliability;
+
+    storage::save_member(env, circle_id, &defaulter_info);
+    storage::set_member_debt(env, &defaulter, updated_debt);
+    storage::set_member_reliability(env, &defaulter, updated_reliability);
+    storage::mark_round_settled(env, circle_id, circle.current_round, &defaulter);
+
+    Ok(())
 }

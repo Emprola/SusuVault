@@ -267,3 +267,117 @@ fn rejects_duplicate_and_non_member_order_confirmations() {
         .unwrap();
     assert_eq!(dup_err, ContractError::AlreadyConfirmed);
 }
+
+#[test]
+fn cancel_and_refund_cancels_expired_open_circle_and_refunds() {
+    let (env, client, creator, _token) = setup_env();
+    let m1 = Address::generate(&env);
+    let m2 = Address::generate(&env);
+
+    let token_addr = env
+        .register_stellar_asset_contract_v2(creator.clone())
+        .address();
+    let admin_client = token::StellarAssetClient::new(&env, &token_addr);
+    admin_client.mint(&m1, &5_000);
+    admin_client.mint(&m2, &5_000);
+
+    let now = env.ledger().timestamp();
+    let join_deadline = now + 1_000;
+    let circle_id = client.create_circle(&creator, &token_addr, &2_000, &3, &join_deadline, &120);
+    client.join_circle(&circle_id, &m1);
+    client.join_circle(&circle_id, &m2);
+
+    let token_client = token::TokenClient::new(&env, &token_addr);
+    token_client.transfer(&m1, &client.address, &2_000);
+
+    env.ledger().set_timestamp(join_deadline + 1);
+    client.cancel_and_refund(&circle_id, &creator);
+
+    assert_eq!(
+        client.get_circle(&circle_id).status,
+        CircleStatus::Cancelled
+    );
+    assert_eq!(token_client.balance(&m1), 5_000);
+    assert_eq!(token_client.balance(&client.address), 0);
+}
+
+#[test]
+fn rejects_premature_or_non_open_cancel_and_refund() {
+    let (env, client, creator, token) = setup_env();
+    let m1 = Address::generate(&env);
+    let m2 = Address::generate(&env);
+    let m3 = Address::generate(&env);
+
+    let now = env.ledger().timestamp();
+    let join_deadline = now + 1_000;
+
+    let open_circle = client.create_circle(&creator, &token, &1_000, &3, &join_deadline, &120);
+    client.join_circle(&open_circle, &m1);
+
+    let early_err = client
+        .try_cancel_and_refund(&open_circle, &creator)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(early_err, ContractError::DeadlineNotReached);
+
+    let active_circle = client.create_circle(&creator, &token, &1_000, &3, &join_deadline, &120);
+    client.join_circle(&active_circle, &m1);
+    client.join_circle(&active_circle, &m2);
+    client.join_circle(&active_circle, &m3);
+
+    env.ledger().set_timestamp(join_deadline + 1);
+    let active_err = client
+        .try_cancel_and_refund(&active_circle, &creator)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(active_err, ContractError::CircleNotOpen);
+}
+
+#[test]
+fn settle_missed_records_debt_lowers_reliability_and_blocks_new_join() {
+    let (env, client, creator, token) = setup_env();
+    let m1 = Address::generate(&env);
+    let m2 = Address::generate(&env);
+    let m3 = Address::generate(&env);
+    let caller = Address::generate(&env);
+
+    let start_ts = env.ledger().timestamp();
+    let join_deadline = start_ts + 1_000;
+    let circle_id = client.create_circle(&creator, &token, &2_500, &3, &join_deadline, &120);
+    client.join_circle(&circle_id, &m1);
+    client.join_circle(&circle_id, &m2);
+    client.join_circle(&circle_id, &m3);
+
+    let circle = client.get_circle(&circle_id);
+    assert_eq!(circle.round_deadline, env.ledger().timestamp() + 120);
+    assert_eq!(circle.grace_period, 30);
+
+    let cutoff = circle.round_deadline + circle.grace_period;
+    env.ledger().set_timestamp(cutoff);
+    let early_err = client
+        .try_settle_missed(&circle_id, &caller, &m2)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(early_err, ContractError::GracePeriodNotElapsed);
+
+    env.ledger().set_timestamp(cutoff + 1);
+    client.settle_missed(&circle_id, &caller, &m2);
+
+    let m2_info = client.get_member(&circle_id, &m2);
+    assert_eq!(m2_info.debt, 2_500);
+    assert_eq!(m2_info.reliability_score, 85);
+
+    let dup_err = client
+        .try_settle_missed(&circle_id, &caller, &m2)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(dup_err, ContractError::AlreadyContributedOrSettled);
+
+    env.ledger().set_timestamp(cutoff + 50);
+    let new_circle = client.create_circle(&creator, &token, &1_000, &3, &(cutoff + 5_000), &120);
+    let debt_err = client
+        .try_join_circle(&new_circle, &m2)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(debt_err, ContractError::HasOutstandingDebt);
+}
