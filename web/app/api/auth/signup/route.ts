@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/server/db/prisma";
 import { hashPassword } from "@/server/auth/password";
-import { setSessionCookie } from "@/server/auth/sessions"
+import { setSessionCookie } from "@/server/auth/sessions";
+import { provisionUserWallet } from "@/server/wallet/service";
 
 const signupSchema = z
   .object({
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
 
     const passwordHash = await hashPassword(parsed.data.password);
 
-    const user = await prisma.user.create({
+    const createdUser = await prisma.user.create({
       data: {
         fullName: parsed.data.fullName,
         email,
@@ -81,20 +82,22 @@ export async function POST(request: Request) {
         email: true,
         phone: true,
         createdAt: true,
-        wallet: {
-          select: {
-            id: true,
-            publicKey: true,
-            network: true,
-            activated: true,
-          },
-        },
       },
     });
 
-    await setSessionCookie(user.id);
+    const wallet = await provisionUserWallet(createdUser.id);
 
-    return NextResponse.json({ user }, { status: 201 });
+    await setSessionCookie(createdUser.id);
+
+    return NextResponse.json(
+      {
+        user: {
+          ...createdUser,
+          wallet,
+        },
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Signup error:", error);
     return NextResponse.json(
