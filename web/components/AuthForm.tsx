@@ -22,10 +22,11 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const isSignup = mode === "signup";
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
@@ -38,26 +39,56 @@ export function AuthForm({ mode }: AuthFormProps) {
         setError("Please agree to the Terms of Service and Privacy Policy.");
         return;
       }
-      setUserProfile({
-        name: fullName.trim(),
-        email: email.trim() || "member@susuvault.app",
-        phone: `${countryCode.split(" ")[1]} ${phone.trim() || "801 234 5678"}`,
-      });
-      showToast(`Welcome to SusuVault, ${fullName.trim().split(/\s+/)[0]}!`);
-      router.push("/dashboard");
-      return;
     }
 
-    const derived = email.includes("@")
-      ? email.split("@")[0].replace(/[^a-zA-Z]/g, " ").trim()
-      : "Riskiyat";
-    const name = derived
-      ? derived.charAt(0).toUpperCase() + derived.slice(1)
-      : "Riskiyat";
+    setSubmitting(true);
+    try {
+      const dialCode = countryCode.split(" ")[1] ?? "+234";
+      const formattedPhone = phone.trim() ? `${dialCode}${phone.trim()}` : "";
 
-    setUserProfile({ name, email: email.trim() || "riskiyat@susuvault.app" });
-    showToast(`Welcome back, ${name}`);
-    router.push("/dashboard");
+      const endpoint = isSignup ? "/api/auth/signup" : "/api/auth/login";
+      const payload = isSignup
+        ? {
+            fullName: fullName.trim(),
+            email: email.trim(),
+            phone: formattedPhone,
+            password,
+          }
+        : {
+            identifier: email.trim(),
+            password,
+          };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error ?? "Authentication failed.");
+        return;
+      }
+
+      const user = data.user;
+      setUserProfile({
+        name: user.fullName,
+        email: user.email ?? "",
+        phone: user.phone ?? "",
+      });
+
+      const firstName = user.fullName.split(/\s+/)[0];
+      showToast(
+        isSignup ? `Welcome to SusuVault, ${firstName}!` : `Welcome back, ${firstName}`
+      );
+      router.push("/dashboard");
+    } catch {
+      setError("Network error. Please check your connection and try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -101,9 +132,16 @@ export function AuthForm({ mode }: AuthFormProps) {
 
           <button
             type="submit"
-            className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white hover:bg-[#0940D6] transition-colors shadow-lg shadow-[#0B4DFF]/25 mt-2"
+            disabled={submitting}
+            className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white hover:bg-[#0940D6] disabled:opacity-60 transition-colors shadow-lg shadow-[#0B4DFF]/25 mt-2"
           >
-            {isSignup ? "Create account" : "Log in"}
+            {submitting
+              ? isSignup
+                ? "Creating account..."
+                : "Logging in..."
+              : isSignup
+                ? "Create account"
+                : "Log in"}
           </button>
         </form>
 
