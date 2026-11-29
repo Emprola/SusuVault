@@ -11,7 +11,7 @@ import { CircleMembersCard } from "@/components/circle-detail/CircleMembersCard"
 import { CircleScheduleInfoCards } from "@/components/circle-detail/CircleScheduleInfoCards";
 import { CircleSummaryCards } from "@/components/circle-detail/CircleSummaryCards";
 import { frequencyLabel } from "@/lib/format";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 function CircleDetailContent() {
   const params = useParams<{ id: string }>();

@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck, Users } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { formatNaira, frequencyLabel } from "@/lib/format";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 function JoinInviteContent() {
   const params = useParams<{ code: string }>();

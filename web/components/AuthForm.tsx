@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthFields } from "./AuthFields";
 import { BrandLogo } from "./BrandLogo";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 interface AuthFormProps {
   mode: "signup" | "login";

@@ -8,7 +8,7 @@ import { LockedFundsList } from "@/components/LockedFundsList";
 import { TransactionList } from "@/components/TransactionList";
 import { WalletModal } from "@/components/WalletModal";
 import { formatNaira } from "@/lib/format";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 export default function WalletPage() {
   const { state, hideBalances, toggleHideBalances } = useSusu();

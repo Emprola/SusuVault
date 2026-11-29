@@ -14,7 +14,7 @@ import {
 import { PayoutSecurityCard } from "@/components/create-circle/PayoutSecurityCard";
 import { ReviewStep } from "@/components/create-circle/ReviewStep";
 import { SuccessModal } from "@/components/create-circle/SuccessModal";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 import type { SavingsCircle } from "@/lib/types";
 
 export default function CreateCirclePage() {

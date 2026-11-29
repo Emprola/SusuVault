@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FlaskConical, Home, User, Users, Wallet } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Home", icon: Home },

@@ -9,7 +9,7 @@ import { CircleCard } from "@/components/CircleCard";
 import { CircleModals } from "@/components/CircleModals";
 import { NotificationBell } from "@/components/NotificationBell";
 import { padCount } from "@/lib/format";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 import type { CircleStatus } from "@/lib/types";
 
 type FilterTab = "all" | CircleStatus;

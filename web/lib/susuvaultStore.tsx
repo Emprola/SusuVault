@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -24,25 +25,86 @@ import type {
   CreateCircleInput,
   SusuState,
   UserProfile,
+  WalletTransaction,
 } from "./types";
+
+export interface LiveWalletMeta {
+  publicKey: string;
+  network: string;
+  activated: boolean;
+  xlmBalance: string;
+  susuTokenStroops: string;
+  demoNgnRate: number;
+}
+
+interface BackendTransaction {
+  id: string;
+  type: "TOPUP" | "CONTRIBUTION" | "PAYOUT" | "REFUND" | "DEBT_SETTLEMENT";
+  amountNgn: number;
+  tokenAmountStroops: string;
+  txHash: string | null;
+  status: "PENDING" | "CONFIRMED" | "FAILED";
+  note: string | null;
+  createdAt: string;
+}
 
 interface SusuContextValue {
   state: SusuState;
+  walletMeta: LiveWalletMeta | null;
+  isHydrating: boolean;
   hideBalances: boolean;
   toast: string | null;
   toggleHideBalances: () => void;
   showToast: (message: string) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
+  refreshWallet: () => Promise<void>;
   demoAsRiskiyat: () => void;
   contributeToCircle: (circleId: string) => ActionResult;
   createCircle: (input: CreateCircleInput) => ActionResult;
   joinCircle: (inviteCode: string) => ActionResult;
-  addMoney: (amount: number) => ActionResult;
+  addMoney: (amount: number) => Promise<ActionResult>;
   withdrawMoney: (amount: number) => ActionResult;
   resetDemo: () => void;
 }
 
 const SusuContext = createContext<SusuContextValue | null>(null);
+
+function mapBackendTransaction(tx: BackendTransaction): WalletTransaction {
+  const titleMap: Record<BackendTransaction["type"], string> = {
+    TOPUP: "Wallet funding",
+    CONTRIBUTION: "Circle contribution",
+    PAYOUT: "Circle payout",
+    REFUND: "Security deposit refund",
+    DEBT_SETTLEMENT: "Debt settlement",
+  };
+
+  const directionMap: Record<
+    BackendTransaction["type"],
+    WalletTransaction["direction"]
+  > = {
+    TOPUP: "credit",
+    PAYOUT: "credit",
+    REFUND: "credit",
+    CONTRIBUTION: "debit",
+    DEBT_SETTLEMENT: "debit",
+  };
+
+  const formattedDate = new Date(tx.createdAt).toLocaleDateString("en-NG", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return {
+    id: tx.id,
+    title: titleMap[tx.type] ?? "Wallet transaction",
+    subtitle: tx.note ? `${formattedDate} · ${tx.note}` : formattedDate,
+    amount: tx.amountNgn,
+    direction: directionMap[tx.type] ?? "credit",
+    txHash: tx.txHash ?? "pending",
+  };
+}
 
 export function SusuProvider({ children }: { children: React.ReactNode }) {
   const state = useSyncExternalStore(
@@ -50,6 +112,8 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
     getClientSnapshot,
     getServerSnapshot
   );
+  const [walletMeta, setWalletMeta] = useState<LiveWalletMeta | null>(null);
+  const [isHydrating, setIsHydrating] = useState(true);
   const [hideBalances, setHideBalances] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -57,8 +121,65 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
     setToast(message);
     window.setTimeout(() => {
       setToast((curr) => (curr === message ? null : curr));
-    }, 3200);
+    }, 3600);
   }, []);
+
+  const refreshWallet = useCallback(async () => {
+    try {
+      const [meRes, walletRes] = await Promise.all([
+        fetch("/api/auth/me", { cache: "no-store" }),
+        fetch("/api/wallet", { cache: "no-store" }),
+      ]);
+
+      if (!meRes.ok || !walletRes.ok) {
+        return;
+      }
+
+      const meData = await meRes.json();
+      const walletData = await walletRes.json();
+      const user = meData.user;
+      const w = walletData.wallet;
+
+      if (!user || !w) return;
+
+      setWalletMeta({
+        publicKey: w.publicKey,
+        network: w.network,
+        activated: w.activated,
+        xlmBalance: w.xlmBalance,
+        susuTokenStroops: w.susuTokenStroops ?? "0",
+        demoNgnRate: w.demoNgnRate ?? 1500,
+      });
+
+      const curr = getClientSnapshot();
+      const mappedTx: WalletTransaction[] = Array.isArray(w.recentTransactions)
+        ? w.recentTransactions.map(mapBackendTransaction)
+        : [];
+
+      commitState({
+        ...curr,
+        user: {
+          name: getFirstName(user.fullName),
+          email: user.email ?? "",
+          phone: user.phone ?? "",
+          walletAddress: w.publicKey,
+        },
+        walletBalance: w.availableNgn ?? 0,
+        pendingBalance: 0,
+        totalActiveSavings: w.totalContributedNgn ?? 0,
+        lockedFunds: [],
+        transactions: mappedTx,
+      });
+    } catch (error) {
+      console.warn("Failed to hydrate live wallet:", error);
+    } finally {
+      setIsHydrating(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshWallet();
+  }, [refreshWallet]);
 
   const toggleHideBalances = useCallback(() => {
     setHideBalances((prev) => !prev);
@@ -137,50 +258,98 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
-  const updateWallet = useCallback(
-    (amount: number, direction: "credit" | "debit"): ActionResult => {
+  const addMoney = useCallback(
+    async (amount: number): Promise<ActionResult> => {
+      if (!Number.isFinite(amount) || amount < 500) {
+        return { ok: false, message: "Enter at least ₦500." };
+      }
+
+      try {
+        const res = await fetch("/api/wallet/topup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amountNgn: Math.round(amount) }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          return {
+            ok: false,
+            message: data.error ?? "Unable to fund wallet right now.",
+          };
+        }
+
+        const w = data.wallet;
+        if (w) {
+          setWalletMeta({
+            publicKey: w.publicKey,
+            network: w.network,
+            activated: w.activated,
+            xlmBalance: w.xlmBalance,
+            susuTokenStroops: w.susuTokenStroops ?? "0",
+            demoNgnRate: w.demoNgnRate ?? 1500,
+          });
+
+          const curr = getClientSnapshot();
+          const mappedTx: WalletTransaction[] = Array.isArray(w.recentTransactions)
+            ? w.recentTransactions.map(mapBackendTransaction)
+            : curr.transactions;
+
+          commitState({
+            ...curr,
+            walletBalance: w.availableNgn ?? curr.walletBalance + amount,
+            transactions: mappedTx,
+          });
+        }
+
+        const shortHash = data.transaction?.txHash
+          ? `${data.transaction.txHash.slice(0, 8)}...`
+          : "confirmed";
+        showToast(
+          `Funded ₦${amount.toLocaleString("en-NG")} on Stellar Testnet (${shortHash})`
+        );
+        return { ok: true, message: "Wallet funded." };
+      } catch (error) {
+        console.error("Top-up request failed:", error);
+        return {
+          ok: false,
+          message: "Network error while funding wallet. Please try again.",
+        };
+      }
+    },
+    [showToast]
+  );
+
+  const withdrawMoney = useCallback(
+    (amount: number): ActionResult => {
       if (!Number.isFinite(amount) || amount < 500) {
         return { ok: false, message: "Enter at least ₦500." };
       }
       const curr = getClientSnapshot();
-      if (direction === "debit" && amount > curr.walletBalance) {
+      if (amount > curr.walletBalance) {
         return { ok: false, message: "Amount exceeds available balance." };
       }
       const txHash = generateMockTxHash();
-      const delta = direction === "credit" ? amount : -amount;
       commitState({
         ...curr,
-        walletBalance: curr.walletBalance + delta,
+        walletBalance: curr.walletBalance - amount,
         transactions: [
           {
             id: `tx-${Date.now()}`,
-            title: direction === "credit" ? "Wallet funding" : "Wallet withdrawal",
-            subtitle:
-              direction === "credit"
-                ? "Just now · Instant deposit"
-                : "Just now · Bank payout",
+            title: "Wallet withdrawal",
+            subtitle: "Just now · Bank payout",
             amount,
-            direction,
+            direction: "debit",
             txHash,
           },
           ...curr.transactions,
         ],
       });
-      const verb = direction === "credit" ? "Funded" : "Withdrew";
-      showToast(`${verb} ₦${amount.toLocaleString("en-NG")} (${txHash})`);
+      showToast(`Withdrew ₦${amount.toLocaleString("en-NG")} (${txHash})`);
       return { ok: true, message: "Done." };
     },
     [showToast]
-  );
-
-  const addMoney = useCallback(
-    (amount: number) => updateWallet(amount, "credit"),
-    [updateWallet]
-  );
-
-  const withdrawMoney = useCallback(
-    (amount: number) => updateWallet(amount, "debit"),
-    [updateWallet]
   );
 
   const resetDemo = useCallback(() => {
@@ -191,11 +360,14 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<SusuContextValue>(
     () => ({
       state,
+      walletMeta,
+      isHydrating,
       hideBalances,
       toast,
       toggleHideBalances,
       showToast,
       setUserProfile,
+      refreshWallet,
       demoAsRiskiyat,
       contributeToCircle,
       createCircle,
@@ -206,11 +378,14 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       state,
+      walletMeta,
+      isHydrating,
       hideBalances,
       toast,
       toggleHideBalances,
       showToast,
       setUserProfile,
+      refreshWallet,
       demoAsRiskiyat,
       contributeToCircle,
       createCircle,

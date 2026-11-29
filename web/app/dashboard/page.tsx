@@ -10,7 +10,7 @@ import { CircleModals } from "@/components/CircleModals";
 import { DashboardHeroCard } from "@/components/DashboardHeroCard";
 import { NotificationBell } from "@/components/NotificationBell";
 import { formatNaira } from "@/lib/format";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 export default function DashboardPage() {
   const { state, hideBalances, toggleHideBalances, contributeToCircle } =
