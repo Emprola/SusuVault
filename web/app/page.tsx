@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RefreshCw, Shield, Users } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 const FEATURES = [
   {

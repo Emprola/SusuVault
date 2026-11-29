@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BrandLogo } from "@/components/BrandLogo";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 export default function ProfilePage() {
   const router = useRouter();

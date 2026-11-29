@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { formatNaira } from "@/lib/format";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 interface WalletModalProps {
   mode: "add" | "withdraw" | null;
@@ -16,19 +16,28 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
   const { state, addMoney, withdrawMoney } = useSusu();
   const [amount, setAmount] = useState("10000");
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (!mode) return null;
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
-    const numeric = Number(amount);
-    const res = mode === "add" ? addMoney(numeric) : withdrawMoney(numeric);
-    if (!res.ok) {
-      setError(res.message);
-      return;
+    setSubmitting(true);
+
+    try {
+      const numeric = Number(amount);
+      const res =
+        mode === "add" ? await addMoney(numeric) : withdrawMoney(numeric);
+      if (!res.ok) {
+        setError(res.message);
+        return;
+      }
+      onClose();
+    } finally {
+      setSubmitting(false);
     }
-    onClose();
   }
 
   return (
@@ -46,8 +55,9 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
           <button
             type="button"
             onClick={onClose}
+            disabled={submitting}
             aria-label="Close modal"
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#0B1120]"
+            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#0B1120] disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -64,8 +74,9 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
               step={500}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
+              disabled={submitting}
               required
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-base font-semibold focus:outline-none focus:border-[#0B4DFF]"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-base font-semibold focus:outline-none focus:border-[#0B4DFF] disabled:opacity-60"
             />
           </div>
 
@@ -74,6 +85,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
               <button
                 key={preset}
                 type="button"
+                disabled={submitting}
                 onClick={() => setAmount(String(preset))}
                 className={`rounded-xl py-2 text-xs font-semibold border transition-colors ${
                   Number(amount) === preset
@@ -90,9 +102,16 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
 
           <button
             type="submit"
-            className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors"
+            disabled={submitting}
+            className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors disabled:opacity-60"
           >
-            {mode === "add" ? "Fund wallet" : "Confirm withdrawal"}
+            {submitting
+              ? mode === "add"
+                ? "Minting on Stellar Testnet..."
+                : "Processing..."
+              : mode === "add"
+              ? "Fund wallet"
+              : "Confirm withdrawal"}
           </button>
         </form>
       </div>

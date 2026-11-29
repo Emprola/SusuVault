@@ -26,7 +26,7 @@ export function getServerConfig() {
     databaseUrl: optionalEnv("DATABASE_URL"),
     databaseUrlUnpooled: optionalEnv("DATABASE_URL_UNPOOLED"),
     authSecret: optionalEnv("AUTH_SECRET"),
-    sponsorSecretKey: optionalEnv("STELLAR_SPONSOR_SECRET_KEY"),
+    stellarSponsorSecretKey: optionalEnv("STELLAR_SPONSOR_SECRET_KEY"),
     walletEncryptionKey: optionalEnv("WALLET_ENCRYPTION_KEY"),
   };
 }

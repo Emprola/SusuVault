@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Check, Copy } from "lucide-react";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 import type { SavingsCircle } from "@/lib/types";
 
 interface SuccessModalProps {

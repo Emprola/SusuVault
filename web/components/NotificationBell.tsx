@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bell, X } from "lucide-react";
-import { useSusu } from "@/lib/mock-store";
+import { useSusu } from "@/lib/susuvaultStore";
 
 export function NotificationBell() {
   const { state } = useSusu();

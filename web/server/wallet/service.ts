@@ -2,6 +2,7 @@ import { Keypair, Horizon } from "@stellar/stellar-sdk";
 import { prisma } from "@/server/db/prisma";
 import { getServerConfig } from "@/server/env";
 import { encryptWalletSecret, decryptWalletSecret } from "./crypto";
+import { fetchUserOnChainTokenBalance } from "@/server/stellar/token";
 
 const HORIZON_TESTNET_URL = "https://horizon-testnet.stellar.org";
 const FRIENDBOT_TESTNET_URL = "https://friendbot.stellar.org";
@@ -131,11 +132,24 @@ export async function fetchWalletOverview(userId: string) {
         data: { activated: true },
       });
     }
-  } catch {
-    // Account not yet funded on-chain
+  } catch (error) {
+    const isNotFound =
+      error instanceof Error &&
+      "response" in error &&
+      (error as { response?: { status?: number } }).response?.status === 404;
+
+    if (!isNotFound) {
+      console.warn("Horizon account lookup warning:", error);
+    }
   }
 
-  const [topups, contributions, payouts] = await Promise.all([
+  const [
+    topups,
+    contributions,
+    payouts,
+    onChainTokenStroops,
+    recentTransactions,
+  ] = await Promise.all([
     prisma.fundingRecord.aggregate({
       where: { userId, status: "CONFIRMED" },
       _sum: { amountNgn: true, tokenAmountStroops: true },
@@ -147,6 +161,22 @@ export async function fetchWalletOverview(userId: string) {
     prisma.transaction.aggregate({
       where: { userId, type: "PAYOUT", status: "CONFIRMED" },
       _sum: { amountNgn: true, tokenAmountStroops: true },
+    }),
+    fetchUserOnChainTokenBalance(wallet.publicKey),
+    prisma.transaction.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: {
+        id: true,
+        type: true,
+        amountNgn: true,
+        tokenAmountStroops: true,
+        txHash: true,
+        status: true,
+        note: true,
+        createdAt: true,
+      },
     }),
   ]);
 
@@ -164,9 +194,14 @@ export async function fetchWalletOverview(userId: string) {
     network: wallet.network,
     activated: isActivated,
     xlmBalance,
+    susuTokenStroops: onChainTokenStroops.toString(),
     availableNgn,
     totalContributedNgn,
     totalPayoutNgn,
     demoNgnRate,
+    recentTransactions: recentTransactions.map((tx) => ({
+      ...tx,
+      tokenAmountStroops: tx.tokenAmountStroops.toString(),
+    })),
   };
 }
