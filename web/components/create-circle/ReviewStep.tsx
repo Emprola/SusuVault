@@ -11,11 +11,17 @@ import type { CreateCircleFormState } from "./form-types";
 
 interface ReviewStepProps {
   form: CreateCircleFormState;
+  submitting?: boolean;
   onEdit: (sectionId?: string) => void;
   onConfirm: () => void;
 }
 
-export function ReviewStep({ form, onEdit, onConfirm }: ReviewStepProps) {
+export function ReviewStep({
+  form,
+  submitting = false,
+  onEdit,
+  onConfirm,
+}: ReviewStepProps) {
   const contribution = Number(form.contribution.replace(/,/g, "")) || 0;
   const totalPool = contribution * form.members;
   const depositAmount = Number(form.securityDepositAmount) || 0;
@@ -26,8 +32,9 @@ export function ReviewStep({ form, onEdit, onConfirm }: ReviewStepProps) {
         <button
           type="button"
           onClick={() => onEdit()}
+          disabled={submitting}
           aria-label="Back to setup form"
-          className="mt-0.5 rounded-full p-1 text-white hover:bg-slate-800 transition-colors"
+          className="mt-0.5 rounded-full p-1 text-white hover:bg-slate-800 transition-colors disabled:opacity-40"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -61,7 +68,8 @@ export function ReviewStep({ form, onEdit, onConfirm }: ReviewStepProps) {
             <button
               type="button"
               onClick={() => onEdit("section-basic")}
-              className="inline-flex items-center gap-0.5 font-semibold text-[#0B4DFF] hover:underline"
+              disabled={submitting}
+              className="inline-flex items-center gap-0.5 font-semibold text-[#0B4DFF] hover:underline disabled:opacity-40"
             >
               Edit
               <ChevronRight className="h-3.5 w-3.5" />
@@ -83,7 +91,8 @@ export function ReviewStep({ form, onEdit, onConfirm }: ReviewStepProps) {
             <button
               type="button"
               onClick={() => onEdit("section-contribution")}
-              className="font-semibold text-[#0B4DFF] hover:underline"
+              disabled={submitting}
+              className="font-semibold text-[#0B4DFF] hover:underline disabled:opacity-40"
             >
               Edit
             </button>
@@ -120,7 +129,8 @@ export function ReviewStep({ form, onEdit, onConfirm }: ReviewStepProps) {
             <button
               type="button"
               onClick={() => onEdit("section-security")}
-              className="font-semibold text-[#0B4DFF] hover:underline"
+              disabled={submitting}
+              className="font-semibold text-[#0B4DFF] hover:underline disabled:opacity-40"
             >
               Edit
             </button>
@@ -159,9 +169,10 @@ export function ReviewStep({ form, onEdit, onConfirm }: ReviewStepProps) {
       <button
         type="button"
         onClick={onConfirm}
-        className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white hover:bg-[#0940D6] transition-colors shadow-lg shadow-[#0B4DFF]/25"
+        disabled={submitting}
+        className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white hover:bg-[#0940D6] transition-colors shadow-lg shadow-[#0B4DFF]/25 disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        Create circle
+        {submitting ? "Creating circle on Stellar..." : "Create circle"}
       </button>
     </div>
   );

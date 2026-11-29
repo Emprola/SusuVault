@@ -9,15 +9,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { generateMockTxHash, getFirstName } from "./format";
+import { getFirstName } from "./format";
 import {
-  applyContribution,
-  buildJoinedCircle,
-  buildNewCircle,
   commitState,
   getClientSnapshot,
   getServerSnapshot,
-  resetStoredState,
   subscribeStore,
 } from "./store-actions";
 import type {
@@ -58,13 +54,10 @@ interface SusuContextValue {
   showToast: (message: string) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
   refreshWallet: () => Promise<void>;
-  demoAsRiskiyat: () => void;
   contributeToCircle: (circleId: string) => ActionResult;
-  createCircle: (input: CreateCircleInput) => ActionResult;
-  joinCircle: (inviteCode: string) => ActionResult;
+  createCircle: (input: CreateCircleInput) => Promise<ActionResult>;
+  joinCircle: (inviteCode: string) => Promise<ActionResult>;
   addMoney: (amount: number) => Promise<ActionResult>;
-  withdrawMoney: (amount: number) => ActionResult;
-  resetDemo: () => void;
 }
 
 const SusuContext = createContext<SusuContextValue | null>(null);
@@ -126,9 +119,10 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
 
   const refreshWallet = useCallback(async () => {
     try {
-      const [meRes, walletRes] = await Promise.all([
+      const [meRes, walletRes, circlesRes] = await Promise.all([
         fetch("/api/auth/me", { cache: "no-store" }),
         fetch("/api/wallet", { cache: "no-store" }),
+        fetch("/api/circles", { cache: "no-store" }),
       ]);
 
       if (!meRes.ok || !walletRes.ok) {
@@ -137,6 +131,7 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
 
       const meData = await meRes.json();
       const walletData = await walletRes.json();
+      const circlesData = circlesRes.ok ? await circlesRes.json() : { circles: [] };
       const user = meData.user;
       const w = walletData.wallet;
 
@@ -168,10 +163,11 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
         pendingBalance: 0,
         totalActiveSavings: w.totalContributedNgn ?? 0,
         lockedFunds: [],
+        circles: Array.isArray(circlesData.circles) ? circlesData.circles : [],
         transactions: mappedTx,
       });
     } catch (error) {
-      console.warn("Failed to hydrate live wallet:", error);
+      console.warn("Failed to hydrate live state:", error);
     } finally {
       setIsHydrating(false);
     }
@@ -197,63 +193,123 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const demoAsRiskiyat = useCallback(() => {
-    resetStoredState();
-    showToast("Signed in to Riskiyat's demo vault");
-  }, [showToast]);
-
   const contributeToCircle = useCallback(
     (circleId: string): ActionResult => {
-      const outcome = applyContribution(getClientSnapshot(), circleId);
-      if ("error" in outcome) {
-        showToast(outcome.error);
-        return { ok: false, message: outcome.error };
+      if (!circleId) {
+        return { ok: false, message: "Circle not found." };
       }
-      commitState(outcome.nextState);
-      showToast(`Contribution sent on Stellar Testnet (${outcome.txHash})`);
-      return { ok: true, message: "Contribution successful." };
+      const message = "Live circle contribution submission is not available.";
+      showToast(message);
+      return { ok: false, message };
     },
     [showToast]
   );
 
   const createCircle = useCallback(
-    (input: CreateCircleInput): ActionResult => {
-      if (!input.name.trim()) return { ok: false, message: "Enter a circle name." };
+    async (input: CreateCircleInput): Promise<ActionResult> => {
+      if (!input.name.trim()) {
+        return { ok: false, message: "Enter a circle name." };
+      }
       if (input.members < 3 || input.members > 10) {
-        return { ok: false, message: "Circles must have between 3 and 10 members." };
+        return {
+          ok: false,
+          message: "Circles must have between 3 and 10 members.",
+        };
       }
       if (!Number.isFinite(input.contribution) || input.contribution <= 0) {
-        return { ok: false, message: "Contribution amount must be greater than zero." };
+        return {
+          ok: false,
+          message: "Contribution amount must be greater than zero.",
+        };
       }
       if (input.roundDurationSeconds < 60) {
-        return { ok: false, message: "Round duration must be at least 60 seconds." };
+        return {
+          ok: false,
+          message: "Round duration must be at least 60 seconds.",
+        };
       }
-      const curr = getClientSnapshot();
-      const circle = buildNewCircle(input);
-      commitState({ ...curr, circles: [circle, ...curr.circles] });
-      showToast(`Created "${circle.name}" · Code ${circle.inviteCode}`);
-      return { ok: true, message: `Created "${circle.name}".`, circle };
+
+      try {
+        const res = await fetch("/api/circles", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.circle) {
+          return {
+            ok: false,
+            message: data.error ?? "Unable to create circle.",
+          };
+        }
+
+        const curr = getClientSnapshot();
+        commitState({
+          ...curr,
+          circles: [data.circle, ...curr.circles],
+        });
+        showToast(`Created "${data.circle.name}" · Code ${data.circle.inviteCode}`);
+        return {
+          ok: true,
+          message: `Created "${data.circle.name}".`,
+          circle: data.circle,
+        };
+      } catch (error) {
+        console.error("Create circle request failed:", error);
+        return {
+          ok: false,
+          message: "Network error while creating circle. Please try again.",
+        };
+      }
     },
     [showToast]
   );
 
   const joinCircle = useCallback(
-    (inviteCode: string): ActionResult => {
+    async (inviteCode: string): Promise<ActionResult> => {
       const code = inviteCode.trim().toUpperCase();
-      if (!code) return { ok: false, message: "Enter an invite code." };
-      const curr = getClientSnapshot();
-      const existing = curr.circles.find((c) => c.inviteCode === code);
-      if (existing) {
+      if (!code) {
+        return { ok: false, message: "Enter an invite code." };
+      }
+
+      try {
+        const res = await fetch("/api/circles/join", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ inviteCode: code }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          return {
+            ok: false,
+            message: data.error ?? "Unable to join circle.",
+            circle: data.circle,
+          };
+        }
+
+        const curr = getClientSnapshot();
+        const remainingCircles = curr.circles.filter(
+          (c) => c.id !== data.circle.id
+        );
+        commitState({
+          ...curr,
+          circles: [data.circle, ...remainingCircles],
+        });
+        showToast(`Joined ${data.circle.name}`);
+        return {
+          ok: true,
+          message: `Joined ${data.circle.name}.`,
+          circle: data.circle,
+        };
+      } catch (error) {
+        console.error("Join circle request failed:", error);
         return {
           ok: false,
-          message: "You are already a member of this circle.",
-          circle: existing,
+          message: "Network error while joining circle. Please try again.",
         };
       }
-      const joined = buildJoinedCircle(code);
-      commitState({ ...curr, circles: [joined, ...curr.circles] });
-      showToast(`Joined ${joined.name}`);
-      return { ok: true, message: `Joined ${joined.name}.`, circle: joined };
     },
     [showToast]
   );
@@ -321,42 +377,6 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
-  const withdrawMoney = useCallback(
-    (amount: number): ActionResult => {
-      if (!Number.isFinite(amount) || amount < 500) {
-        return { ok: false, message: "Enter at least ₦500." };
-      }
-      const curr = getClientSnapshot();
-      if (amount > curr.walletBalance) {
-        return { ok: false, message: "Amount exceeds available balance." };
-      }
-      const txHash = generateMockTxHash();
-      commitState({
-        ...curr,
-        walletBalance: curr.walletBalance - amount,
-        transactions: [
-          {
-            id: `tx-${Date.now()}`,
-            title: "Wallet withdrawal",
-            subtitle: "Just now · Bank payout",
-            amount,
-            direction: "debit",
-            txHash,
-          },
-          ...curr.transactions,
-        ],
-      });
-      showToast(`Withdrew ₦${amount.toLocaleString("en-NG")} (${txHash})`);
-      return { ok: true, message: "Done." };
-    },
-    [showToast]
-  );
-
-  const resetDemo = useCallback(() => {
-    resetStoredState();
-    showToast("Demo reset to Riskiyat's defaults");
-  }, [showToast]);
-
   const value = useMemo<SusuContextValue>(
     () => ({
       state,
@@ -368,13 +388,10 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
       showToast,
       setUserProfile,
       refreshWallet,
-      demoAsRiskiyat,
       contributeToCircle,
       createCircle,
       joinCircle,
       addMoney,
-      withdrawMoney,
-      resetDemo,
     }),
     [
       state,
@@ -386,13 +403,10 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
       showToast,
       setUserProfile,
       refreshWallet,
-      demoAsRiskiyat,
       contributeToCircle,
       createCircle,
       joinCircle,
       addMoney,
-      withdrawMoney,
-      resetDemo,
     ]
   );
 

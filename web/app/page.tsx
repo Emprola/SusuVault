@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { RefreshCw, Shield, Users } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { useSusu } from "@/lib/susuvaultStore";
 
 const FEATURES = [
   {
@@ -25,14 +23,6 @@ const FEATURES = [
 ] as const;
 
 export default function OnboardingPage() {
-  const router = useRouter();
-  const { demoAsRiskiyat } = useSusu();
-
-  function handleDemo() {
-    demoAsRiskiyat();
-    router.push("/dashboard");
-  }
-
   return (
     <main className="min-h-screen bg-[#0B1120] text-white flex items-center justify-center px-6 py-10">
       <div className="w-full max-w-[400px] md:max-w-[430px] flex flex-col items-center space-y-8">
@@ -74,25 +64,6 @@ export default function OnboardingPage() {
             className="block w-full rounded-full bg-white py-3.5 text-center text-[15px] font-semibold text-[#0B1120] hover:bg-slate-100 transition-colors"
           >
             I already have an account
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-1 text-xs text-slate-400">
-          <button
-            type="button"
-            onClick={handleDemo}
-            className="text-[#38BDF8] hover:underline font-medium"
-          >
-            Demo as Riskiyat
-          </button>
-          <span className="text-slate-600" aria-hidden="true">
-            •
-          </span>
-          <Link
-            href="/contract-check"
-            className="hover:text-white transition-colors"
-          >
-            Testnet Contract Check
           </Link>
         </div>
       </div>

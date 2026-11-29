@@ -44,8 +44,8 @@ export function ContributionRulesCard({
           <input
             id="contribution-amt"
             type="number"
-            min={100}
-            step={500}
+            min={500}
+            step={100}
             value={form.contribution}
             onChange={(e) => onChange({ contribution: e.target.value })}
             required

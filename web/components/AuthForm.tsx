@@ -13,7 +13,7 @@ interface AuthFormProps {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
-  const { setUserProfile, demoAsRiskiyat, showToast } = useSusu();
+  const { setUserProfile, showToast } = useSusu();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [countryCode, setCountryCode] = useState("NG +234");
@@ -156,16 +156,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             </Link>
           </p>
 
-          <button
-            type="button"
-            onClick={() => {
-              demoAsRiskiyat();
-              router.push("/dashboard");
-            }}
-            className="text-slate-400 hover:text-[#38BDF8] transition-colors"
-          >
-            Skip to demo as Riskiyat →
-          </button>
         </div>
       </div>
     </main>

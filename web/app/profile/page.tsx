@@ -1,11 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  FlaskConical,
   LogOut,
-  RotateCcw,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
@@ -15,7 +12,7 @@ import { useSusu } from "@/lib/susuvaultStore";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { state, resetDemo } = useSusu();
+  const { state } = useSusu();
 
   return (
     <AppShell>
@@ -79,29 +76,6 @@ export default function ProfilePage() {
         </section>
 
         <section className="space-y-2.5">
-          <Link
-            href="/contract-check"
-            className="flex items-center justify-between rounded-2xl bg-white text-[#0B1120] p-4 text-sm font-semibold hover:bg-slate-50 transition-colors"
-          >
-            <span className="inline-flex items-center gap-2.5">
-              <FlaskConical className="h-4 w-4 text-[#0B4DFF]" />
-              Run Live Testnet Contract Check
-            </span>
-            <span className="text-xs text-[#0B4DFF]">Open →</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={resetDemo}
-            className="w-full flex items-center justify-between rounded-2xl bg-slate-900 border border-slate-800 p-4 text-sm font-semibold text-white hover:bg-slate-800/80 transition-colors"
-          >
-            <span className="inline-flex items-center gap-2.5">
-              <RotateCcw className="h-4 w-4 text-[#38BDF8]" />
-              Reset demo balances &amp; circles
-            </span>
-            <span className="text-xs text-slate-400">Restore defaults</span>
-          </button>
-
           <button
             type="button"
             onClick={() => router.push("/")}
