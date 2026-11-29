@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { FlaskConical, ShieldCheck, X } from "lucide-react";
+import { ShieldCheck, X } from "lucide-react";
 import {
   formatDisplayDate,
   formatNaira,
@@ -141,13 +140,6 @@ export function CircleInfoModals({
                 ))}
               </div>
             )}
-            <Link
-              href="/contract-check"
-              className="flex items-center justify-center gap-2 w-full rounded-full bg-[#0B4DFF] py-2.5 text-xs font-semibold text-white hover:bg-[#0940D6] transition-colors"
-            >
-              <FlaskConical className="h-3.5 w-3.5" />
-              Open Live Testnet Contract Check
-            </Link>
           </div>
         )}
       </div>

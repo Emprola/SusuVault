@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Plus, RefreshCw } from "lucide-react";
+import { Eye, EyeOff, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LockedFundsList } from "@/components/LockedFundsList";
@@ -12,7 +12,7 @@ import { useSusu } from "@/lib/susuvaultStore";
 
 export default function WalletPage() {
   const { state, hideBalances, toggleHideBalances } = useSusu();
-  const [modal, setModal] = useState<"add" | "withdraw" | null>(null);
+  const [modal, setModal] = useState<"add" | null>(null);
   const [showAllTx, setShowAllTx] = useState(false);
 
   const totalLocked = state.lockedFunds.reduce(
@@ -87,27 +87,16 @@ export default function WalletPage() {
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-3">
+        <section>
           <button
             type="button"
             onClick={() => setModal("add")}
-            className="rounded-xl bg-[#0B4DFF] text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#0940D6] transition-colors shadow-md shadow-[#0B4DFF]/20"
+            className="w-full rounded-xl bg-[#0B4DFF] text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#0940D6] transition-colors shadow-md shadow-[#0B4DFF]/20"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#0B4DFF]">
               <Plus className="h-4 w-4" strokeWidth={2.5} />
             </span>
             <span className="text-xs font-semibold">Add money</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setModal("withdraw")}
-            className="rounded-xl bg-[#BAE6FD] text-[#0B1120] py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#E0F2FE] transition-colors"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#0B1120]">
-              <RefreshCw className="h-4 w-4" strokeWidth={2.2} />
-            </span>
-            <span className="text-xs font-semibold">Withdraw</span>
           </button>
         </section>
 

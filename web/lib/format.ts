@@ -12,18 +12,9 @@ export function padCount(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-export function generateMockTxHash(): string {
-  const chars = "0123456789abcdef";
-  const segment = (len: number) =>
-    Array.from({ length: len }, () => chars[Math.floor(Math.random() * 16)]).join(
-      ""
-    );
-  return `${segment(6)}...${segment(4)}`;
-}
-
 export function getFirstName(fullName: string): string {
   const trimmed = fullName.trim();
-  if (!trimmed) return "Riskiyat";
+  if (!trimmed) return "";
   return trimmed.split(/\s+/)[0];
 }
 
@@ -88,15 +79,3 @@ export function payoutArrangementLabel(arrangement: PayoutArrangement): string {
   }
 }
 
-export function generateInviteCode(name: string): string {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .map((w) => w.replace(/[^a-zA-Z]/g, "")[0] ?? "")
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-  const prefix = (letters + "SV").slice(0, 2);
-  const digits = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}${digits}`;
-}

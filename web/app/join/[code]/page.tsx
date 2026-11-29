@@ -18,12 +18,12 @@ function JoinInviteContent() {
     (c) => c.inviteCode.toUpperCase() === rawCode
   );
 
-  function handleJoin() {
+  async function handleJoin() {
     if (existing) {
       router.push(`/circles/${existing.id}`);
       return;
     }
-    const res = joinCircle(rawCode);
+    const res = await joinCircle(rawCode);
     if (res.ok && res.circle) {
       router.push(`/circles/${res.circle.id}`);
     }

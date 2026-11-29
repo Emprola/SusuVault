@@ -6,14 +6,14 @@ import { formatNaira } from "@/lib/format";
 import { useSusu } from "@/lib/susuvaultStore";
 
 interface WalletModalProps {
-  mode: "add" | "withdraw" | null;
+  mode: "add" | null;
   onClose: () => void;
 }
 
 const PRESETS = [5000, 10000, 25000, 50000];
 
 export function WalletModal({ mode, onClose }: WalletModalProps) {
-  const { state, addMoney, withdrawMoney } = useSusu();
+  const { state, addMoney } = useSusu();
   const [amount, setAmount] = useState("10000");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -28,8 +28,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
 
     try {
       const numeric = Number(amount);
-      const res =
-        mode === "add" ? await addMoney(numeric) : withdrawMoney(numeric);
+      const res = await addMoney(numeric);
       if (!res.ok) {
         setError(res.message);
         return;
@@ -46,7 +45,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold">
-              {mode === "add" ? "Add money to wallet" : "Withdraw funds"}
+              Add money to wallet
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Available balance: {formatNaira(state.walletBalance)}
@@ -105,13 +104,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
             disabled={submitting}
             className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors disabled:opacity-60"
           >
-            {submitting
-              ? mode === "add"
-                ? "Minting on Stellar Testnet..."
-                : "Processing..."
-              : mode === "add"
-              ? "Fund wallet"
-              : "Confirm withdrawal"}
+            {submitting ? "Minting on Stellar Testnet..." : "Fund wallet"}
           </button>
         </form>
       </div>

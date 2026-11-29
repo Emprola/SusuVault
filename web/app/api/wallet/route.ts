@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { NextResponse, connection } from "next/server";
 import { getCurrentUser } from "@/server/auth/sessions";
 import { fetchWalletOverview } from "@/server/wallet/service";

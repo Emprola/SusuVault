@@ -22,6 +22,7 @@ export default function CreateCirclePage() {
   const [step, setStep] = useState<1 | 2>(1);
   const [form, setForm] = useState<CreateCircleFormState>(DEFAULT_CREATE_FORM);
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const [createdCircle, setCreatedCircle] = useState<SavingsCircle | null>(null);
 
   function updateForm(patch: Partial<CreateCircleFormState>) {
@@ -42,6 +43,7 @@ export default function CreateCirclePage() {
   }
 
   function handleEditSection(sectionId?: string) {
+    if (creating) return;
     setStep(1);
     if (!sectionId) return;
     window.setTimeout(() => {
@@ -49,30 +51,38 @@ export default function CreateCirclePage() {
     }, 60);
   }
 
-  function handleCreate() {
-    const res = createCircle({
-      name: form.name.trim(),
-      description: form.description.trim(),
-      members: form.members,
-      contribution: Number(form.contribution.replace(/,/g, "")),
-      frequency: form.frequency,
-      roundDurationSeconds: getRoundDurationSeconds(form),
-      joinDeadline: form.joinDeadline,
-      firstContributionDate: form.firstContributionDate,
-      payoutOrder: form.payoutOrder,
-      securityDepositEnabled: form.securityDepositEnabled,
-      securityDepositAmount: Number(form.securityDepositAmount) || 0,
-      holdbackEnabled: form.holdbackEnabled,
-      holdbackPercent: form.holdbackPercent,
-      latePolicy: `Grace period: ${form.latePolicyDuration}`,
-    });
+  async function handleCreate() {
+    if (creating) return;
+    setCreating(true);
+    setError(null);
 
-    if (!res.ok || !res.circle) {
-      setError(res.message);
-      setStep(1);
-      return;
+    try {
+      const res = await createCircle({
+        name: form.name.trim(),
+        description: form.description.trim(),
+        members: form.members,
+        contribution: Number(form.contribution.replace(/,/g, "")),
+        frequency: form.frequency,
+        roundDurationSeconds: getRoundDurationSeconds(form),
+        joinDeadline: form.joinDeadline,
+        firstContributionDate: form.firstContributionDate,
+        payoutOrder: form.payoutOrder,
+        securityDepositEnabled: form.securityDepositEnabled,
+        securityDepositAmount: Number(form.securityDepositAmount) || 0,
+        holdbackEnabled: form.holdbackEnabled,
+        holdbackPercent: form.holdbackPercent,
+        latePolicy: `Grace period: ${form.latePolicyDuration}`,
+      });
+
+      if (!res.ok || !res.circle) {
+        setError(res.message);
+        setStep(1);
+        return;
+      }
+      setCreatedCircle(res.circle);
+    } finally {
+      setCreating(false);
     }
-    setCreatedCircle(res.circle);
   }
 
   return (
@@ -133,11 +143,22 @@ export default function CreateCirclePage() {
             </button>
           </form>
         ) : (
-          <ReviewStep
-            form={form}
-            onEdit={handleEditSection}
-            onConfirm={handleCreate}
-          />
+          <div className="space-y-4">
+            {creating && (
+              <div
+                role="status"
+                className="rounded-2xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 py-3 text-xs font-semibold text-[#38BDF8] text-center"
+              >
+                Creating circle &amp; assigning slot #1 on Stellar Testnet...
+              </div>
+            )}
+            <ReviewStep
+              form={form}
+              submitting={creating}
+              onEdit={handleEditSection}
+              onConfirm={handleCreate}
+            />
+          </div>
         )}
       </div>
 

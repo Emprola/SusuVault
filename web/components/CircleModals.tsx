@@ -15,25 +15,33 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
   const { joinCircle } = useSusu();
   const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [joining, setJoining] = useState(false);
 
   if (mode !== "join") return null;
 
-  function handleJoin(e: React.FormEvent) {
+  async function handleJoin(e: React.FormEvent) {
     e.preventDefault();
+    if (joining) return;
     setError(null);
-    const res = joinCircle(inviteCode);
-    if (!res.ok) {
-      if (res.circle) {
-        onClose();
-        router.push(`/circles/${res.circle.id}`);
+    setJoining(true);
+
+    try {
+      const res = await joinCircle(inviteCode);
+      if (!res.ok) {
+        if (res.circle) {
+          onClose();
+          router.push(`/circles/${res.circle.id}`);
+          return;
+        }
+        setError(res.message);
         return;
       }
-      setError(res.message);
-      return;
+      setInviteCode("");
+      onClose();
+      if (res.circle) router.push(`/circles/${res.circle.id}`);
+    } finally {
+      setJoining(false);
     }
-    setInviteCode("");
-    onClose();
-    if (res.circle) router.push(`/circles/${res.circle.id}`);
   }
 
   return (
@@ -49,8 +57,9 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
           <button
             type="button"
             onClick={onClose}
+            disabled={joining}
             aria-label="Close modal"
-            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#0B1120]"
+            className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#0B1120] disabled:opacity-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -69,26 +78,21 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
               type="text"
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value)}
-              placeholder="Enter code (e.g. LAG2026)"
+              disabled={joining}
+              placeholder="Enter invite code"
               required
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-[#0B4DFF]"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-[#0B4DFF] disabled:opacity-60"
             />
-            <button
-              type="button"
-              onClick={() => setInviteCode("LAG2026")}
-              className="text-xs font-medium text-[#0B4DFF] hover:underline"
-            >
-              Use sample code: LAG2026
-            </button>
           </div>
 
           {error && <p className="text-xs font-medium text-red-600">{error}</p>}
 
           <button
             type="submit"
-            className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors"
+            disabled={joining}
+            className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors disabled:opacity-60"
           >
-            Join circle
+            {joining ? "Joining on Stellar Testnet..." : "Join circle"}
           </button>
         </form>
       </div>

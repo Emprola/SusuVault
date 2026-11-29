@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FlaskConical, Home, User, Users, Wallet } from "lucide-react";
+import { Home, User, Users, Wallet } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { useSusu } from "@/lib/susuvaultStore";
 
@@ -49,14 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
         </div>
 
-        <div className="space-y-3 border-t border-slate-800/80 pt-4">
-          <Link
-            href="/contract-check"
-            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#38BDF8] hover:bg-slate-800/60 transition-colors"
-          >
-            <FlaskConical className="h-4 w-4" />
-            <span>Testnet Contract Check</span>
-          </Link>
+        <div className="border-t border-slate-800/80 pt-4">
           <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
             <p className="text-sm font-semibold text-white truncate">
               {state.user.name}

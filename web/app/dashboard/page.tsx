@@ -23,9 +23,7 @@ export default function DashboardPage() {
   );
   const upcomingCircle =
     activeCircles.find((c) => c.dueSoon) ?? activeCircles[0];
-  const nextPayoutCircle =
-    activeCircles.find((c) => c.id === "family-savings-circle") ??
-    activeCircles[0];
+  const nextPayoutCircle = activeCircles[0];
 
   return (
     <AppShell>

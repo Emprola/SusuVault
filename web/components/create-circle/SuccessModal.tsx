@@ -16,13 +16,18 @@ export function SuccessModal({ circle }: SuccessModalProps) {
 
   const invitePath = `susuvault.app/join/${circle.inviteCode}`;
 
+  function copyCode() {
+    navigator.clipboard?.writeText(circle!.inviteCode).catch(() => {});
+    showToast(`Copied invite code: ${circle?.inviteCode}`);
+  }
+
   function copyLink() {
     navigator.clipboard?.writeText(`https://${invitePath}`).catch(() => {});
     showToast(`Copied invite link (${circle?.inviteCode})`);
   }
 
   function inviteMembers() {
-    const message = `Join my "${circle?.name}" savings circle on SusuVault: https://${invitePath}`;
+    const message = `Join my "${circle?.name}" savings circle on SusuVault using invite code ${circle?.inviteCode}: https://${invitePath}`;
     navigator.clipboard?.writeText(message).catch(() => {});
     showToast("Invite message copied to clipboard");
   }
@@ -39,8 +44,26 @@ export function SuccessModal({ circle }: SuccessModalProps) {
             Circle created successfully!
           </h2>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Your circle is live. Share the link below with intending members.
+            Your circle is live on Stellar Testnet. Share the invite code or link below.
           </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#E0F2FE]/70 border border-[#38BDF8]/40 p-3.5 text-left space-y-1">
+          <p className="text-[11px] font-medium text-slate-600">Invite code</p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-base font-extrabold tracking-wider text-[#0B4DFF]">
+              {circle.inviteCode}
+            </span>
+            <button
+              type="button"
+              onClick={copyCode}
+              aria-label="Copy invite code"
+              className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-[#0B1120] shadow-xs hover:bg-slate-100 transition-colors"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy code
+            </button>
+          </div>
         </div>
 
         <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3.5 text-left space-y-1">
@@ -61,9 +84,6 @@ export function SuccessModal({ circle }: SuccessModalProps) {
               <Copy className="h-4 w-4" />
             </button>
           </div>
-          <p className="text-[10px] text-slate-500">
-            Share this link with your intending circle members.
-          </p>
         </div>
 
         <div className="space-y-3 pt-1">
