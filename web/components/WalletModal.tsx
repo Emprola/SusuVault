@@ -57,7 +57,6 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
     e.preventDefault();
     if (submitting) return;
     setError(null);
-    setSubmitting(true);
 
     try {
       const numeric = Number(amount);
@@ -89,6 +88,20 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
     } finally {
       setSubmitting(false);
     }
+
+    setSubmitting(true);
+    window.setTimeout(() => {
+      setSubmitting(false);
+      showToast(
+        `Withdrawal preview recorded for ${formatNaira(numeric, false)} to ${bankName}`
+      );
+      setReceipt({
+        kind: "withdraw",
+        amount: numeric,
+        channel: `${bankName} · ••••••${accountNumber.trim().slice(-4)}`,
+        note: "Simulated bank-rail withdrawal receipt on Stellar Testnet. Live NGN bank settlement activates on mainnet.",
+      });
+    }, 550);
   }
 
   if (receipt) {
@@ -282,7 +295,6 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
           <div className="grid grid-cols-4 gap-2">
             {PRESETS.map((preset) => (
               <button
-                key={preset}
                 type="button"
                 disabled={submitting || (isWithdraw && preset > state.walletBalance)}
                 onClick={() => setAmount(String(preset))}
@@ -292,7 +304,13 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
               >
-                {formatNaira(preset, false)}
+                {submitting
+                  ? isAdd
+                    ? "Minting on Stellar Testnet..."
+                    : "Processing transfer..."
+                  : isAdd
+                    ? "Fund wallet (Paystack / Bank)"
+                    : "Withdraw funds"}
               </button>
             ))}
           </div>

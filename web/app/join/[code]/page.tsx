@@ -2,104 +2,166 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Suspense } from "react";
-import { ArrowLeft, ShieldCheck, Users } from "lucide-react";
-import { BrandLogo } from "@/components/BrandLogo";
-import { formatNaira, frequencyLabel } from "@/lib/format";
+import { Suspense, useState } from "react";
+import { ChevronLeft } from "lucide-react";
+import {
+  JoinCircleSummarySection,
+  JoinSafetyCards,
+} from "@/components/join/JoinCircleDetails";
+import { JoinContractModal } from "@/components/join/JoinContractModal";
+import { JoinSuccessModal } from "@/components/join/JoinSuccessModal";
+import { PayoutSlotDropdown } from "@/components/join/PayoutSlotDropdown";
 import { useSusu } from "@/lib/susuvaultStore";
+import type { SavingsCircle } from "@/lib/types";
 
 function JoinInviteContent() {
   const params = useParams<{ code: string }>();
   const router = useRouter();
   const { state, joinCircle } = useSusu();
 
-  const rawCode = decodeURIComponent(params.code ?? "").toUpperCase();
+  const rawCode = decodeURIComponent(params.code ?? "").trim().toUpperCase();
   const existing = state.circles.find(
     (c) => c.inviteCode.toUpperCase() === rawCode
   );
 
+  const maxMembers = existing?.maxMembers ?? 6;
+  const takenSlots = existing ? existing.schedule.map((s) => s.slot) : [1];
+  const takenCount = existing ? existing.memberCount : takenSlots.length;
+  const firstAvailableSlot =
+    Array.from({ length: maxMembers }, (_, i) => i + 1).find(
+      (s) => !takenSlots.includes(s)
+    ) ?? maxMembers;
+
+  const [selectedSlot, setSelectedSlot] = useState<number>(firstAvailableSlot);
+  const [agreed, setAgreed] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [joinedCircle, setJoinedCircle] = useState<SavingsCircle | null>(null);
+  const [showContractModal, setShowContractModal] = useState(false);
+
   async function handleJoin() {
+    if (joining) return;
     if (existing) {
       router.push(`/circles/${existing.id}`);
       return;
     }
-    const res = await joinCircle(rawCode);
-    if (res.ok && res.circle) {
-      router.push(`/circles/${res.circle.id}`);
+    if (!agreed) return;
+    setError(null);
+    setJoining(true);
+
+    try {
+      const res = await joinCircle(rawCode);
+      if (!res.ok) {
+        if (res.circle) {
+          router.push(`/circles/${res.circle.id}`);
+          return;
+        }
+        setError(res.message);
+        return;
+      }
+      if (res.circle) {
+        setJoinedCircle(res.circle);
+      }
+    } finally {
+      setJoining(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-[#0B1120] text-white flex items-center justify-center px-5 py-10">
-      <div className="w-full max-w-[400px] space-y-6">
-        <div className="flex items-center justify-between">
-          <BrandLogo variant="inline" href="/" />
+    <main className="min-h-screen bg-[#0B1120] text-white">
+      <div className="mx-auto w-full max-w-[430px] md:max-w-xl px-4 md:px-6 py-6 pb-14 space-y-5">
+        <header className="flex items-start gap-2.5">
           <Link
             href="/circles"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-300 hover:text-white"
+            aria-label="Back to circles"
+            className="mt-0.5 rounded-full p-1 text-white hover:bg-slate-800 transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Circles
+            <ChevronLeft className="h-5 w-5" />
           </Link>
-        </div>
-
-        <section className="rounded-3xl bg-white text-[#0B1120] p-6 space-y-5 shadow-2xl">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E0F2FE] px-3 py-1 text-xs font-bold text-[#0B4DFF]">
-              <Users className="h-3.5 w-3.5" />
-              Circle Invitation
-            </span>
-            <span className="font-mono text-xs font-bold text-slate-500">
-              {rawCode || "INVITE"}
-            </span>
-          </div>
-
-          <div className="space-y-1">
-            <h1 className="text-xl font-extrabold">
-              {existing ? existing.name : `Community Circle (${rawCode})`}
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-white">
+              Join Circle
             </h1>
-            <p className="text-xs text-slate-500">
-              {existing
-                ? `Created by ${existing.creator} · ${existing.maxMembers} members · ${frequencyLabel(existing.frequency)}`
-                : "Invite-only Soroban savings circle on Stellar Testnet."}
+            <p className="text-xs text-slate-300 mt-0.5">
+              Go through the details before deciding to join
             </p>
           </div>
+        </header>
 
-          <div className="rounded-2xl bg-[#BAE6FD]/60 p-4 grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <p className="text-slate-600">Contribution</p>
-              <p className="text-base font-extrabold mt-0.5">
-                {formatNaira(existing ? existing.contribution : 15000, false)}
-              </p>
-            </div>
-            <div>
-              <p className="text-slate-600">Pool per round</p>
-              <p className="text-base font-extrabold mt-0.5">
-                {formatNaira(
-                  existing ? existing.contribution * existing.maxMembers : 90000,
-                  false
-                )}
-              </p>
-            </div>
-          </div>
+        <JoinCircleSummarySection
+          name={existing?.name ?? `Savings Circle (${rawCode || "INVITE"})`}
+          description={
+            existing?.description ??
+            "Invite-only savings circle secured by SusuVault smart-contract rules."
+          }
+          contribution={existing?.contribution ?? 50000}
+          maxMembers={maxMembers}
+          takenCount={takenCount}
+          frequency={existing?.frequency ?? "monthly"}
+          startDateLabel={existing?.firstContributionDate ?? "Starts when full"}
+          payoutOrder={existing?.payoutOrder ?? "fixed"}
+          securityDepositEnabled={existing?.securityDepositEnabled ?? false}
+          securityDepositAmount={existing?.securityDepositAmount ?? 0}
+          holdbackEnabled={existing?.holdbackEnabled ?? false}
+          holdbackPercent={existing?.holdbackPercent ?? 0}
+          latePolicy={existing?.latePolicy ?? "Grace period: 24 hours"}
+          onOpenContract={() => setShowContractModal(true)}
+        />
 
-          <div className="rounded-xl bg-[#E0F2FE] p-3 flex items-start gap-2.5 text-xs">
-            <ShieldCheck className="h-4 w-4 text-[#0B4DFF] shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              Contributions and rotating payouts are enforced by a Stellar
-              Soroban smart contract.
-            </p>
-          </div>
+        <PayoutSlotDropdown
+          maxMembers={maxMembers}
+          takenSlots={takenSlots}
+          selectedSlot={selectedSlot}
+          onSelect={setSelectedSlot}
+        />
 
-          <button
-            type="button"
-            onClick={handleJoin}
-            className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors"
+        <JoinSafetyCards onOpenContract={() => setShowContractModal(true)} />
+
+        {!existing && (
+          <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-500 accent-[#0B4DFF]"
+            />
+            <span className="leading-relaxed">
+              I agree to make the required contributions throughout the
+              circle&apos;s agreed duration, subject to its published rules.
+            </span>
+          </label>
+        )}
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-300"
           >
-            {existing ? "Open circle details" : "Join this circle"}
-          </button>
-        </section>
+            {error}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={handleJoin}
+          disabled={joining || (!existing && !agreed)}
+          className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-[#0B4DFF]/25 transition-colors hover:bg-[#0940D6] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {existing
+            ? "Open circle details"
+            : joining
+              ? "Joining on Stellar..."
+              : "Join circle"}
+        </button>
       </div>
+
+      <JoinSuccessModal circle={joinedCircle} />
+      <JoinContractModal
+        open={showContractModal}
+        contractAddress={existing?.contractAddress ?? "Stellar Soroban Vault"}
+        inviteCode={rawCode || "INVITE"}
+        onClose={() => setShowContractModal(false)}
+      />
     </main>
   );
 }

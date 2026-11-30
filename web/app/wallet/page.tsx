@@ -91,7 +91,7 @@ export default function WalletPage() {
           <button
             type="button"
             onClick={() => setModal("add")}
-            className="w-full rounded-xl bg-[#0B4DFF] text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#0940D6] transition-colors shadow-md shadow-[#0B4DFF]/20"
+            className="rounded-xl bg-[#0B4DFF] text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#0940D6] transition-colors shadow-md shadow-[#0B4DFF]/20"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#0B4DFF]">
               <Plus className="h-4 w-4" strokeWidth={2.5} />
@@ -102,10 +102,10 @@ export default function WalletPage() {
           <button
             type="button"
             onClick={() => setModal("withdraw")}
-            className="w-full rounded-xl border border-slate-700 bg-slate-900/90 text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-slate-800 transition-colors"
+            className="rounded-xl bg-[#BAE6FD] text-[#0B1120] py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#E0F2FE] transition-colors"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#38BDF8]/15 text-[#38BDF8]">
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#0B1120]">
+              <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />
             </span>
             <span className="text-xs font-semibold">Withdraw</span>
           </button>
