@@ -4,7 +4,11 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { formatNaira } from "@/lib/format";
 import { useSusu } from "@/lib/susuvaultStore";
-import { WalletReceiptView, type WalletReceipt } from "./WalletReceiptView";
+import {
+  WalletBankFields,
+  WalletReceiptView,
+  type WalletReceipt,
+} from "./WalletReceiptView";
 
 interface WalletModalProps {
   mode: "add" | "withdraw" | null;
@@ -159,43 +163,13 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
               </div>
 
               {!isAdd && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700">
-                      Bank
-                    </label>
-                    <select
-                      value={bankName}
-                      onChange={(e) => setBankName(e.target.value)}
-                      disabled={submitting}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold bg-white focus:outline-none focus:border-[#0B4DFF]"
-                    >
-                      <option value="GTBank">GTBank</option>
-                      <option value="Access Bank">Access Bank</option>
-                      <option value="Zenith Bank">Zenith Bank</option>
-                      <option value="Kuda Microfinance">Kuda Microfinance</option>
-                      <option value="OPay">OPay</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700">
-                      Account number
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={10}
-                      value={accountNumber}
-                      onChange={(e) =>
-                        setAccountNumber(e.target.value.replace(/\D/g, ""))
-                      }
-                      placeholder="0123456789"
-                      disabled={submitting}
-                      required
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0B4DFF]"
-                    />
-                  </div>
-                </div>
+                <WalletBankFields
+                  bankName={bankName}
+                  accountNumber={accountNumber}
+                  disabled={submitting}
+                  onChangeBank={setBankName}
+                  onChangeAccount={setAccountNumber}
+                />
               )}
 
               {error && (

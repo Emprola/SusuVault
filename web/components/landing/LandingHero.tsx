@@ -4,7 +4,7 @@ import { LandingHeroCard } from "./LandingHeroCard";
 
 export function LandingHero() {
   return (
-    <section className="relative overflow-hidden bg-[#F8FAFC] pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-20">
+    <section className="relative overflow-hidden bg-[#F8FAFC] pb-10 pt-8 sm:pb-14 sm:pt-10 lg:pb-16 lg:pt-12">
       {/* Subtle radial sky-blue glow */}
       <div
         aria-hidden="true"
@@ -12,7 +12,7 @@ export function LandingHero() {
       />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Left column: Hero copy */}
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B4DFF]">
@@ -25,20 +25,20 @@ export function LandingHero() {
               A SMARTER WAY TO SAVE TOGETHER
             </div>
 
-            <h1 className="mt-5 text-[38px] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#0B1120] sm:text-[48px] lg:text-[56px] xl:text-[60px]">
+            <h1 className="mt-4 text-[36px] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#0B1120] sm:text-[46px] lg:text-[52px] xl:text-[56px]">
               Modern Ajo and Susu{" "}
               <span className="text-[#0B4DFF]">
                 without the treasurer risk.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-base lg:text-[17px]">
               Save together with people you trust. SusuVault automates
               contributions and payouts, while transparent rules and built-in
               protections help your savings circle stay accountable.
             </p>
 
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-row sm:items-center">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-row sm:items-center">
               <Link
                 href="/signup"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B4DFF] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#0B4DFF]/25 transition-colors hover:bg-[#0940D6] sm:px-6 sm:text-[15px]"
@@ -74,7 +74,7 @@ export function LandingHero() {
         </div>
 
         {/* Bottom subtle divider label */}
-        <div className="mt-14 flex items-center gap-4 border-t border-slate-200/70 pt-6 lg:mt-20">
+        <div className="mt-10 flex items-center gap-4 border-t border-slate-200/70 pt-5 lg:mt-12">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
             COMMUNITY SAVINGS, MADE CLEARER
           </p>

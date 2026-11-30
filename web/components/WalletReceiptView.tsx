@@ -10,17 +10,73 @@ export interface WalletReceipt {
   note: string;
 }
 
-interface WalletReceiptViewProps {
-  receipt: WalletReceipt;
-  availableBalance: number;
-  onDone: () => void;
+const NIGERIAN_BANKS = [
+  "GTBank",
+  "Access Bank",
+  "Zenith Bank",
+  "Kuda Microfinance",
+  "OPay",
+] as const;
+
+export function WalletBankFields({
+  bankName,
+  accountNumber,
+  disabled,
+  onChangeBank,
+  onChangeAccount,
+}: {
+  bankName: string;
+  accountNumber: string;
+  disabled: boolean;
+  onChangeBank: (value: string) => void;
+  onChangeAccount: (value: string) => void;
+}) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="space-y-1">
+        <label className="text-xs font-semibold text-slate-700">Bank</label>
+        <select
+          value={bankName}
+          onChange={(e) => onChangeBank(e.target.value)}
+          disabled={disabled}
+          className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold bg-white focus:outline-none focus:border-[#0B4DFF]"
+        >
+          {NIGERIAN_BANKS.map((bank) => (
+            <option key={bank} value={bank}>
+              {bank}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="space-y-1">
+        <label className="text-xs font-semibold text-slate-700">
+          Account number
+        </label>
+        <input
+          type="text"
+          inputMode="numeric"
+          maxLength={10}
+          value={accountNumber}
+          onChange={(e) => onChangeAccount(e.target.value.replace(/\D/g, ""))}
+          placeholder="0123456789"
+          disabled={disabled}
+          required
+          className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0B4DFF]"
+        />
+      </div>
+    </div>
+  );
 }
 
 export function WalletReceiptView({
   receipt,
   availableBalance,
   onDone,
-}: WalletReceiptViewProps) {
+}: {
+  receipt: WalletReceipt;
+  availableBalance: number;
+  onDone: () => void;
+}) {
   return (
     <div className="text-center space-y-4 py-1">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#7DD3FC] to-[#0EA5E9] text-white shadow-md">

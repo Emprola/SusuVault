@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const HERO_AVATARS = [
   { label: "D", className: "bg-amber-100 text-amber-800" },
@@ -33,18 +34,8 @@ export function LandingHeroCard() {
       {/* Main Founders Circle preview card */}
       <div className="relative z-10 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xl shadow-slate-900/[0.06] sm:p-7">
         {/* Top brand bar */}
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0B1120]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo-dark.png"
-              alt="SusuVault mark"
-              className="h-full w-full scale-[2.05] object-cover object-[50%_38%]"
-            />
-          </span>
-          <span className="text-sm font-bold tracking-tight text-[#0B1120]">
-            SusuVault
-          </span>
+        <div className="flex items-center">
+          <BrandLogo variant="inline" theme="light" size="sm" />
         </div>
 
         {/* Circle title & avatars */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   Bell,
@@ -34,8 +35,15 @@ const SETTINGS_ROWS: Array<{
 ];
 
 export default function ProfilePage() {
-  const { state, walletMeta, hideBalances, toggleHideBalances, showToast } =
-    useSusu();
+  const router = useRouter();
+  const {
+    state,
+    walletMeta,
+    hideBalances,
+    toggleHideBalances,
+    setUserProfile,
+    showToast,
+  } = useSusu();
   const [activeSheet, setActiveSheet] = useState<ProfileSheetKey | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -64,7 +72,9 @@ export default function ProfilePage() {
     } catch {
       // Continue redirect even if logout network call fails
     } finally {
-      window.location.assign("/");
+      setUserProfile({ name: "", email: "", phone: "", walletAddress: "" });
+      router.push("/");
+      router.refresh();
     }
   }
 
