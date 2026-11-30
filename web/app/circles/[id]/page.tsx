@@ -15,11 +15,22 @@ import { useSusu } from "@/lib/susuvaultStore";
 
 function CircleDetailContent() {
   const params = useParams<{ id: string }>();
-  const { state, contributeToCircle, showToast } = useSusu();
+  const { state, isHydrating, contributeToCircle, showToast } = useSusu();
   const [showFullSchedule, setShowFullSchedule] = useState(false);
   const [modal, setModal] = useState<"rules" | "activity" | null>(null);
+  const [contributing, setContributing] = useState(false);
 
   const circle = state.circles.find((c) => c.id === params.id);
+
+  if (!circle && isHydrating) {
+    return (
+      <AppShell>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center">
+          <p className="text-sm text-slate-300">Loading circle details...</p>
+        </div>
+      </AppShell>
+    );
+  }
 
   if (!circle) {
     return (
@@ -47,6 +58,16 @@ function CircleDetailContent() {
       ?.writeText(`https://susuvault.app/join/${circle.inviteCode}`)
       .catch(() => {});
     showToast(`Copied invite link (susuvault.app/join/${circle.inviteCode})`);
+  }
+
+  async function handleContribute() {
+    if (!circle || contributing) return;
+    setContributing(true);
+    try {
+      await contributeToCircle(circle.id);
+    } finally {
+      setContributing(false);
+    }
   }
 
   return (
@@ -98,7 +119,8 @@ function CircleDetailContent() {
         <CircleSummaryCards
           circle={circle}
           userHasPaidRound={userHasPaidRound}
-          onContribute={() => contributeToCircle(circle.id)}
+          contributing={contributing}
+          onContribute={handleContribute}
           onToggleSchedule={() => setShowFullSchedule((prev) => !prev)}
         />
 

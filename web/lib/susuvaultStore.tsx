@@ -54,7 +54,7 @@ interface SusuContextValue {
   showToast: (message: string) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
   refreshWallet: () => Promise<void>;
-  contributeToCircle: (circleId: string) => ActionResult;
+  contributeToCircle: (circleId: string) => Promise<ActionResult>;
   createCircle: (input: CreateCircleInput) => Promise<ActionResult>;
   joinCircle: (inviteCode: string) => Promise<ActionResult>;
   addMoney: (amount: number) => Promise<ActionResult>;
@@ -131,7 +131,9 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
 
       const meData = await meRes.json();
       const walletData = await walletRes.json();
-      const circlesData = circlesRes.ok ? await circlesRes.json() : { circles: [] };
+      const circlesData = circlesRes.ok
+        ? await circlesRes.json()
+        : { circles: [] };
       const user = meData.user;
       const w = walletData.wallet;
 
@@ -194,15 +196,61 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const contributeToCircle = useCallback(
-    (circleId: string): ActionResult => {
+    async (circleId: string): Promise<ActionResult> => {
       if (!circleId) {
         return { ok: false, message: "Circle not found." };
       }
-      const message = "Live circle contribution submission is not available.";
-      showToast(message);
-      return { ok: false, message };
+
+      try {
+        const res = await fetch(`/api/circles/${circleId}/contribute`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.circle) {
+          const message =
+            data.error ?? "Unable to complete round contribution.";
+          showToast(message);
+          return { ok: false, message };
+        }
+
+        const curr = getClientSnapshot();
+        const updatedCircles = curr.circles.map((c) =>
+          c.id === data.circle.id ? data.circle : c
+        );
+        commitState({
+          ...curr,
+          circles: updatedCircles,
+        });
+
+        await refreshWallet();
+
+        const shortHash = data.txHash
+          ? `${data.txHash.slice(0, 8)}...`
+          : "confirmed";
+
+        const successMessage = data.roundCompletedAndPaidOut
+          ? data.payoutRecipientName
+            ? `Contribution confirmed (${shortHash}) · Round complete! Pot paid to ${data.payoutRecipientName}.`
+            : `Contribution confirmed (${shortHash}) · Round complete and pot paid out!`
+          : `Contribution confirmed on Stellar Testnet (${shortHash})`;
+
+        showToast(successMessage);
+        return {
+          ok: true,
+          message: successMessage,
+          circle: data.circle,
+        };
+      } catch (error) {
+        console.error("Contribution request failed:", error);
+        const message =
+          "Network error while submitting contribution. Please try again.";
+        showToast(message);
+        return { ok: false, message };
+      }
     },
-    [showToast]
+    [refreshWallet, showToast]
   );
 
   const createCircle = useCallback(
@@ -249,7 +297,9 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
           ...curr,
           circles: [data.circle, ...curr.circles],
         });
-        showToast(`Created "${data.circle.name}" · Code ${data.circle.inviteCode}`);
+        showToast(
+          `Created "${data.circle.name}" · Code ${data.circle.inviteCode}`
+        );
         return {
           ok: true,
           message: `Created "${data.circle.name}".`,
@@ -348,7 +398,9 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
           });
 
           const curr = getClientSnapshot();
-          const mappedTx: WalletTransaction[] = Array.isArray(w.recentTransactions)
+          const mappedTx: WalletTransaction[] = Array.isArray(
+            w.recentTransactions
+          )
             ? w.recentTransactions.map(mapBackendTransaction)
             : curr.transactions;
 

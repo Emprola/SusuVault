@@ -14,6 +14,33 @@ import { getUserKeypair } from "@/server/wallet/service";
 
 const SOROBAN_RPC_TESTNET_URL = "https://soroban-testnet.stellar.org";
 
+export interface OnChainCircleInfo {
+  id: bigint;
+  creator: string;
+  token: string;
+  contribution_amount: bigint;
+  max_members: number;
+  member_count: number;
+  join_deadline: bigint;
+  round_duration: bigint;
+  current_round: number;
+  round_deadline: bigint;
+  grace_period: bigint;
+  pot_amount: bigint;
+  status: string | { tag: string };
+  order_locked: boolean;
+}
+
+export interface OnChainMemberInfo {
+  address: string;
+  payout_position: number;
+  confirmed_order: boolean;
+  contributed_current_round: boolean;
+  holdback_amount: bigint;
+  debt: bigint;
+  reliability_score: number;
+}
+
 function getSponsorKeypair(): Keypair {
   const { stellarSponsorSecretKey } = getServerConfig();
   if (!stellarSponsorSecretKey) {
@@ -41,6 +68,35 @@ function getContracts() {
     susuvaultContractId,
     tokenContractId,
   };
+}
+
+async function simulateReadOnlyCall<T>(
+  operation: ReturnType<Contract["call"]>
+): Promise<T | null> {
+  const sorobanServer = new rpc.Server(SOROBAN_RPC_TESTNET_URL);
+  const networkPassphrase = getNetworkPassphrase();
+  const sponsorKeypair = getSponsorKeypair();
+
+  try {
+    const sponsorAccount = await sorobanServer.getAccount(
+      sponsorKeypair.publicKey()
+    );
+    const tx = new TransactionBuilder(sponsorAccount, {
+      fee: "100",
+      networkPassphrase,
+    })
+      .addOperation(operation)
+      .setTimeout(30)
+      .build();
+
+    const sim = await sorobanServer.simulateTransaction(tx);
+    if (!rpc.Api.isSimulationSuccess(sim) || !sim.result) {
+      return null;
+    }
+    return scValToNative(sim.result.retval) as T;
+  } catch {
+    return null;
+  }
 }
 
 async function submitSponsoredContractCall<T>(params: {
@@ -159,6 +215,80 @@ export async function joinCircleOnChain(params: {
 
   return {
     activated: Boolean(result),
+    txHash,
+  };
+}
+
+export async function getCircleOnChain(
+  onChainCircleId: bigint
+): Promise<OnChainCircleInfo | null> {
+  const { susuvaultContract } = getContracts();
+  const operation = susuvaultContract.call(
+    "get_circle",
+    nativeToScVal(onChainCircleId, { type: "u64" })
+  );
+  return simulateReadOnlyCall<OnChainCircleInfo>(operation);
+}
+
+export async function getMemberOnChain(
+  onChainCircleId: bigint,
+  memberPublicKey: string
+): Promise<OnChainMemberInfo | null> {
+  const { susuvaultContract } = getContracts();
+  const operation = susuvaultContract.call(
+    "get_member",
+    nativeToScVal(onChainCircleId, { type: "u64" }),
+    new Address(memberPublicKey).toScVal()
+  );
+  return simulateReadOnlyCall<OnChainMemberInfo>(operation);
+}
+
+export async function contributeOnChain(params: {
+  memberUserId: string;
+  memberPublicKey: string;
+  onChainCircleId: bigint;
+}): Promise<{ roundCompletedAndPaidOut: boolean; txHash: string }> {
+  const { susuvaultContract } = getContracts();
+
+  const operation = susuvaultContract.call(
+    "contribute",
+    nativeToScVal(params.onChainCircleId, { type: "u64" }),
+    new Address(params.memberPublicKey).toScVal()
+  );
+
+  const { txHash, result } = await submitSponsoredContractCall<boolean>({
+    userId: params.memberUserId,
+    userPublicKey: params.memberPublicKey,
+    operation,
+  });
+
+  return {
+    roundCompletedAndPaidOut: Boolean(result),
+    txHash,
+  };
+}
+
+export async function confirmOrderOnChain(params: {
+  memberUserId: string;
+  memberPublicKey: string;
+  onChainCircleId: bigint;
+}): Promise<{ orderLocked: boolean; txHash: string }> {
+  const { susuvaultContract } = getContracts();
+
+  const operation = susuvaultContract.call(
+    "confirm_order",
+    nativeToScVal(params.onChainCircleId, { type: "u64" }),
+    new Address(params.memberPublicKey).toScVal()
+  );
+
+  const { txHash, result } = await submitSponsoredContractCall<boolean>({
+    userId: params.memberUserId,
+    userPublicKey: params.memberPublicKey,
+    operation,
+  });
+
+  return {
+    orderLocked: Boolean(result),
     txHash,
   };
 }
