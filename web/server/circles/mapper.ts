@@ -1,7 +1,11 @@
 import { getServerConfig } from "@/server/env";
+import type {
+  OnChainCircleInfo,
+  OnChainMemberInfo,
+} from "@/server/stellar/susuvault";
 import type { CircleFrequency, CircleStatus, SavingsCircle } from "@/lib/types";
 
-interface DbCircleWithRelations {
+export interface DbCircleWithRelations {
   id: string;
   onChainId: bigint | null;
   inviteCode: string;
@@ -22,13 +26,32 @@ interface DbCircleWithRelations {
     payoutSlot: number | null;
     status: "ACTIVE" | "DEFAULTED" | "COMPLETED";
     joinedAt: Date;
-    user: { id: string; fullName: string };
+    user: {
+      id: string;
+      fullName: string;
+      wallet?: { publicKey: string } | null;
+    };
   }>;
 }
 
-function mapStatus(status: DbCircleWithRelations["status"]): CircleStatus {
-  if (status === "ACTIVE") return "active";
-  if (status === "COMPLETED") return "completed";
+export interface OnChainEnrichment {
+  onChainCircle?: OnChainCircleInfo | null;
+  memberStates?: Record<string, OnChainMemberInfo | null>;
+  totalContributedNgn?: number;
+  payoutReceivedNgn?: number;
+}
+
+function mapStatus(
+  dbStatus: DbCircleWithRelations["status"],
+  onChainCircle?: OnChainCircleInfo | null
+): CircleStatus {
+  const rawTag =
+    typeof onChainCircle?.status === "string"
+      ? onChainCircle.status
+      : onChainCircle?.status?.tag;
+
+  if (rawTag === "Completed" || dbStatus === "COMPLETED") return "completed";
+  if (rawTag === "Active" || dbStatus === "ACTIVE") return "active";
   return "upcoming";
 }
 
@@ -40,7 +63,8 @@ function mapFrequency(days: number): CircleFrequency {
 
 export function serializeCircleForFrontend(
   circle: DbCircleWithRelations,
-  currentUserId: string
+  currentUserId: string,
+  enrichment?: OnChainEnrichment
 ): SavingsCircle {
   const { susuvaultContractId } = getServerConfig();
   const sortedMembers = [...circle.members].sort(
@@ -50,6 +74,13 @@ export function serializeCircleForFrontend(
   const currentMember = sortedMembers.find((m) => m.userId === currentUserId);
   const slotNumber = currentMember?.payoutSlot ?? 1;
   const potAmount = circle.contributionNgn * circle.maxMembers;
+  const status = mapStatus(circle.status, enrichment?.onChainCircle);
+
+  const currentRound =
+    status === "completed"
+      ? circle.maxMembers
+      : enrichment?.onChainCircle?.current_round ??
+        (status === "active" ? 1 : 0);
 
   const createdDate = circle.createdAt.toLocaleDateString("en-NG", {
     month: "short",
@@ -57,13 +88,28 @@ export function serializeCircleForFrontend(
     year: "numeric",
   });
 
-  const nextDateObj = new Date(
-    circle.createdAt.getTime() + circle.frequencyDays * 24 * 60 * 60 * 1000
+  const roundDeadlineUnix = Number(
+    enrichment?.onChainCircle?.round_deadline ?? 0
   );
-  const nextDateStr = nextDateObj.toLocaleDateString("en-NG", {
-    month: "short",
-    day: "numeric",
-  });
+  const nextDateObj =
+    roundDeadlineUnix > 0
+      ? new Date(roundDeadlineUnix * 1000)
+      : new Date(
+          circle.createdAt.getTime() +
+            circle.frequencyDays * 24 * 60 * 60 * 1000
+        );
+  const nextDateStr =
+    status === "completed"
+      ? "Completed"
+      : nextDateObj.toLocaleDateString("en-NG", {
+          month: "short",
+          day: "numeric",
+        });
+
+  const currentUserOnChain = enrichment?.memberStates?.[currentUserId];
+  const currentUserPaidThisRound = Boolean(
+    currentUserOnChain?.contributed_current_round
+  );
 
   return {
     id: circle.id,
@@ -80,41 +126,70 @@ export function serializeCircleForFrontend(
     roundDurationSeconds: Math.max(60, circle.frequencyDays * 86400),
     joinDeadline: nextDateStr,
     firstContributionDate: nextDateStr,
-    status: mapStatus(circle.status),
-    currentRound: circle.status === "ACTIVE" ? 1 : 0,
+    status,
+    currentRound,
     totalRounds: circle.maxMembers,
     payoutPosition: `#${slotNumber} of ${circle.maxMembers}`,
     expectedRound: slotNumber,
     payoutOrder: "fixed",
-    orderLocked: circle.status === "ACTIVE",
+    orderLocked:
+      enrichment?.onChainCircle?.order_locked ?? status !== "upcoming",
     securityDepositEnabled: false,
     securityDepositAmount: 0,
     holdbackEnabled: false,
     holdbackPercent: 0,
     latePolicy: "Grace period: 24 hours",
     nextContributionDate: nextDateStr,
-    dueDateFull: nextDateObj.toDateString(),
+    dueDateFull:
+      status === "completed" ? "Completed" : nextDateObj.toDateString(),
+    dueSoon: status === "active" && !currentUserPaidThisRound,
     nextPayoutAmount: potAmount,
-    nextPayoutDate: nextDateStr,
-    totalContributed: 0,
+    nextPayoutDate:
+      status === "completed"
+        ? "Completed"
+        : new Date(
+            circle.createdAt.getTime() +
+              slotNumber * circle.frequencyDays * 24 * 60 * 60 * 1000
+          ).toLocaleDateString("en-NG", { month: "short", day: "numeric" }),
+    totalContributed: enrichment?.totalContributedNgn ?? 0,
+    payoutReceived: enrichment?.payoutReceivedNgn,
     inviteCode: circle.inviteCode,
     contractAddress: susuvaultContractId || circle.txHash || "Pending",
     schedule: sortedMembers.map((m, idx) => {
       const slot = m.payoutSlot ?? idx + 1;
+      const onChainMember = enrichment?.memberStates?.[m.userId];
       const slotDate = new Date(
         circle.createdAt.getTime() +
           slot * circle.frequencyDays * 24 * 60 * 60 * 1000
       ).toLocaleDateString("en-NG", { month: "short", day: "numeric" });
 
+      const slotStatus =
+        status === "completed" || slot < currentRound
+          ? "paid"
+          : slot === currentRound && status === "active"
+          ? "current"
+          : "scheduled";
+
+      const contributionStatus =
+        status === "completed"
+          ? "paid"
+          : onChainMember?.contributed_current_round
+          ? "paid"
+          : status === "active"
+          ? "due_soon"
+          : "pending";
+
       return {
         slot,
         memberName:
-          m.userId === currentUserId ? `${m.user.fullName} (You)` : m.user.fullName,
+          m.userId === currentUserId
+            ? `${m.user.fullName} (You)`
+            : m.user.fullName,
         isCurrentUser: m.userId === currentUserId,
-        status: slot === 1 && circle.status === "ACTIVE" ? "current" : "scheduled",
-        contributionStatus: "pending",
+        status: slotStatus,
+        contributionStatus,
         payoutDate: slotDate,
-        reliabilityScore: 100,
+        reliabilityScore: onChainMember?.reliability_score ?? 100,
       };
     }),
   };

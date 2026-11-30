@@ -10,6 +10,8 @@ import { provisionUserWallet } from "@/server/wallet/service";
 import { ngnToTokenStroops } from "@/server/stellar/token";
 import {
   createCircleOnChain,
+  getCircleOnChain,
+  getMemberOnChain,
   joinCircleOnChain,
 } from "@/server/stellar/susuvault";
 import { serializeCircleForFrontend } from "@/server/circles/mapper";
@@ -51,16 +53,67 @@ export async function GET() {
       include: {
         creator: { select: { id: true, fullName: true } },
         members: {
-          include: { user: { select: { id: true, fullName: true } } },
+          include: {
+            user: {
+              select: {
+                id: true,
+                fullName: true,
+                wallet: { select: { publicKey: true } },
+              },
+            },
+          },
           orderBy: { payoutSlot: "asc" },
+        },
+        transactions: {
+          where: { userId: user.id, status: "CONFIRMED" },
+          select: { type: true, amountNgn: true },
         },
       },
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({
-      circles: circles.map((c) => serializeCircleForFrontend(c, user.id)),
-    });
+    const enrichedCircles = await Promise.all(
+      circles.map(async (c) => {
+        let onChainCircle = null;
+        const memberStates: Record<
+          string,
+          Awaited<ReturnType<typeof getMemberOnChain>>
+        > = {};
+
+        if (c.onChainId !== null) {
+          onChainCircle = await getCircleOnChain(c.onChainId);
+          await Promise.all(
+            c.members.map(async (m) => {
+              const pubKey = m.user.wallet?.publicKey;
+              if (pubKey) {
+                memberStates[m.userId] = await getMemberOnChain(
+                  c.onChainId!,
+                  pubKey
+                );
+              }
+            })
+          );
+        }
+
+        const totalContributedNgn = c.transactions
+          .filter((t) => t.type === "CONTRIBUTION")
+          .reduce((sum, t) => sum + t.amountNgn, 0);
+
+        const payoutReceivedNgn = c.transactions
+          .filter((t) => t.type === "PAYOUT")
+          .reduce((sum, t) => sum + t.amountNgn, 0);
+
+        return serializeCircleForFrontend(c, user.id, {
+          onChainCircle,
+          memberStates,
+          totalContributedNgn,
+          payoutReceivedNgn:
+            payoutReceivedNgn > 0 ? payoutReceivedNgn : undefined,
+        });
+      })
+    );
+
+    return NextResponse.json({ circles: enrichedCircles });
   } catch (error) {
     console.error("Fetch circles error:", error);
     return NextResponse.json(
@@ -101,7 +154,10 @@ export async function POST(request: Request) {
     let joinDeadlineUnix = nowUnix + 7 * 24 * 60 * 60;
     if (input.joinDeadline) {
       const parsedDate = Date.parse(input.joinDeadline);
-      if (!Number.isNaN(parsedDate) && Math.floor(parsedDate / 1000) > nowUnix + 120) {
+      if (
+        !Number.isNaN(parsedDate) &&
+        Math.floor(parsedDate / 1000) > nowUnix + 120
+      ) {
         joinDeadlineUnix = Math.floor(parsedDate / 1000);
       }
     }
@@ -115,7 +171,6 @@ export async function POST(request: Request) {
       roundDurationSeconds: input.roundDurationSeconds,
     });
 
-    // Creator joins slot #1 on-chain immediately (contract initializes member_count = 0)
     await joinCircleOnChain({
       memberUserId: user.id,
       memberPublicKey: wallet.publicKey,

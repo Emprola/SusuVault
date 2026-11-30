@@ -7,6 +7,7 @@ import type { SavingsCircle } from "@/lib/types";
 interface CircleSummaryCardsProps {
   circle: SavingsCircle;
   userHasPaidRound: boolean;
+  contributing?: boolean;
   onContribute: () => void;
   onToggleSchedule: () => void;
 }
@@ -14,12 +15,17 @@ interface CircleSummaryCardsProps {
 export function CircleSummaryCards({
   circle,
   userHasPaidRound,
+  contributing = false,
   onContribute,
   onToggleSchedule,
 }: CircleSummaryCardsProps) {
+  const completedRounds =
+    circle.status === "completed"
+      ? circle.totalRounds
+      : Math.max(0, circle.currentRound - 1);
   const pct =
     circle.totalRounds > 0
-      ? Math.round((circle.currentRound / circle.totalRounds) * 100)
+      ? Math.round((completedRounds / circle.totalRounds) * 100)
       : 0;
   const totalPool = circle.contribution * circle.maxMembers;
 
@@ -36,6 +42,17 @@ export function CircleSummaryCards({
       : circle.status === "upcoming"
         ? "Open"
         : "Active";
+
+  const isForming = circle.status === "upcoming";
+  const buttonDisabled = userHasPaidRound || contributing || isForming;
+
+  const buttonLabel = isForming
+    ? "Waiting for members to join"
+    : contributing
+      ? "Confirming on Stellar..."
+      : userHasPaidRound
+        ? "Paid for this round"
+        : "Make contribution";
 
   return (
     <div className="space-y-4">
@@ -77,11 +94,16 @@ export function CircleSummaryCards({
           <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
             <div
               className="h-full rounded-full bg-[#38BDF8] transition-all"
-              style={{ width: `${Math.max(pct, circle.currentRound > 0 ? 6 : 2)}%` }}
+              style={{
+                width: `${Math.max(pct, circle.currentRound > 0 ? 6 : 2)}%`,
+              }}
             />
           </div>
           <p className="text-[11px] text-slate-500">
-            {circle.currentRound} of {circle.totalRounds} payout rounds completed
+            {completedRounds} of {circle.totalRounds} payout rounds completed
+            {circle.status === "active"
+              ? ` · Round ${circle.currentRound} in progress`
+              : ""}
           </p>
         </div>
       </section>
@@ -129,10 +151,14 @@ export function CircleSummaryCards({
           <button
             type="button"
             onClick={onContribute}
-            disabled={userHasPaidRound}
-            className="w-full rounded-full bg-[#0B4DFF] py-2.5 text-sm font-semibold text-white hover:bg-[#0940D6] disabled:bg-emerald-600 disabled:opacity-90 transition-colors"
+            disabled={buttonDisabled}
+            className={`w-full rounded-full py-2.5 text-sm font-semibold text-white transition-colors ${
+              userHasPaidRound
+                ? "bg-emerald-600 opacity-90"
+                : "bg-[#0B4DFF] hover:bg-[#0940D6] disabled:opacity-60 disabled:cursor-not-allowed"
+            }`}
           >
-            {userHasPaidRound ? "Paid for this round" : "Make contribution"}
+            {buttonLabel}
           </button>
         </section>
       )}
