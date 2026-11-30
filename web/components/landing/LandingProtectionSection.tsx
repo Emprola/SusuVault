@@ -9,15 +9,9 @@ export function LandingProtectionSection() {
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         {/* Centered header */}
         <div className="mx-auto max-w-2xl text-center">
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B4DFF]">
-            <span
-              aria-hidden="true"
-              className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#38BDF8]/25"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-            </span>
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B4DFF]">
             PROTECTION BY DESIGN
-          </div>
+          </p>
 
           <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-[#0B1120] sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
             Built-in protection.

@@ -160,7 +160,7 @@ export default function DashboardPage() {
           </section>
         )}
 
-        <ActiveCirclesList circles={activeCircles} />
+        <ActiveCirclesList circles={activeCircles} totalCircles={state.circles.length} />
 
         {nextPayoutCircle && (
           <section className="space-y-2.5">

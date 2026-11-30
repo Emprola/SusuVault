@@ -2,7 +2,17 @@ import Link from "next/link";
 import { formatNaira, frequencyLabel } from "@/lib/format";
 import type { SavingsCircle } from "@/lib/types";
 
-export function ActiveCirclesList({ circles }: { circles: SavingsCircle[] }) {
+interface ActiveCirclesListProps {
+  circles: SavingsCircle[];
+  totalCircles?: number;
+}
+
+export function ActiveCirclesList({
+  circles,
+  totalCircles = circles.length,
+}: ActiveCirclesListProps) {
+  const hasCompletedPast = totalCircles > 0 && circles.length === 0;
+
   return (
     <section className="space-y-2.5">
       <div className="flex items-center justify-between">
@@ -18,11 +28,14 @@ export function ActiveCirclesList({ circles }: { circles: SavingsCircle[] }) {
       {circles.length === 0 ? (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center space-y-2">
           <p className="text-sm font-semibold text-white">
-            No savings circles yet
+            {hasCompletedPast
+              ? "No active circles right now"
+              : "No savings circles yet"}
           </p>
           <p className="text-xs text-slate-400">
-            Create your first savings circle or join one with an invitation
-            code.
+            {hasCompletedPast
+              ? "You've completed a circle! Start a new savings circle or join one with an invitation code."
+              : "Create your first savings circle or join one with an invitation code."}
           </p>
         </div>
       ) : (

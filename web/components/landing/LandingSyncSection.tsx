@@ -11,28 +11,30 @@ const CIRCLE_MEMBERS = [
 
 export function LandingSyncSection() {
   return (
-    <section id="preview" className="scroll-mt-20 bg-white py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+    <section
+      id="preview"
+      className="relative scroll-mt-20 overflow-hidden bg-[#0B1120] py-20 text-white lg:py-28"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_25%_30%,rgba(56,189,248,0.14),rgba(11,77,255,0.08)_45%,transparent_75%)]"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left column: Copy */}
           <div className="lg:col-span-5">
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B4DFF]">
-              <span
-                aria-hidden="true"
-                className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#38BDF8]/25"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-              </span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
               YOUR CIRCLE, IN SYNC
-            </div>
+            </p>
 
-            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-[#0B1120] sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
+            <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-white sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
               Your savings circle.
               <br />
-              <span className="text-[#0B4DFF]">All in sync.</span>
+              <span className="text-[#38BDF8]">All in sync.</span>
             </h2>
 
-            <p className="mt-4 text-[15px] leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mt-4 text-[15px] leading-relaxed text-slate-300 sm:text-lg">
               Keep track of contributions, upcoming payouts and circle progress,
               all in one place. Everyone knows what is due, what has been paid
               and whose turn is next.
@@ -40,24 +42,24 @@ export function LandingSyncSection() {
 
             <a
               href="#how-it-works"
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#0B4DFF] transition-colors hover:text-[#0940D6]"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#38BDF8] transition-colors hover:text-sky-300"
             >
               Explore how it works
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
 
-          {/* Right column: Soft-framed Founders Savings Circle preview */}
+          {/* Right column: Elevated dark-framed Founders Savings Circle preview */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-slate-200/70 bg-[#F4F7FC] p-4 shadow-sm sm:p-6">
+            <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-4 shadow-2xl shadow-black/30 backdrop-blur-xs sm:p-6">
               {/* Preview header */}
               <div className="mb-3.5 flex items-center justify-between px-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                <span className="text-slate-500">PRODUCT PREVIEW</span>
+                <span className="text-slate-300">PRODUCT PREVIEW</span>
                 <span>ILLUSTRATIVE DATA</span>
               </div>
 
-              {/* Inner white card */}
-              <div className="space-y-5 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-xs sm:p-6">
+              {/* Inner crisp white card */}
+              <div className="space-y-5 rounded-2xl border border-slate-200/70 bg-white p-5 text-[#0B1120] shadow-lg sm:p-6">
                 {/* Circle identity */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -179,9 +181,9 @@ export function LandingSyncSection() {
               </div>
 
               {/* Bottom caption inside frame */}
-              <p className="mt-3.5 flex items-center gap-2 px-1 text-xs font-medium text-slate-500">
+              <p className="mt-3.5 flex items-center gap-2 px-1 text-xs font-medium text-slate-300">
                 <Check
-                  className="h-3.5 w-3.5 shrink-0 text-emerald-600"
+                  className="h-3.5 w-3.5 shrink-0 text-emerald-400"
                   strokeWidth={2.75}
                   aria-hidden="true"
                 />

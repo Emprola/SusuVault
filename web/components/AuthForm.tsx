@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { AuthFields } from "./AuthFields";
 import { BrandLogo } from "./BrandLogo";
 import { useSusu } from "@/lib/susuvaultStore";
@@ -11,9 +11,27 @@ interface AuthFormProps {
   mode: "signup" | "login";
 }
 
-export function AuthForm({ mode }: AuthFormProps) {
+function getSafeNextPath(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "/dashboard";
+  }
+  if (
+    raw === "/login" ||
+    raw === "/signup" ||
+    raw === "/welcome" ||
+    raw.startsWith("/login?") ||
+    raw.startsWith("/signup?")
+  ) {
+    return "/dashboard";
+  }
+  return raw;
+}
+
+function AuthFormInner({ mode }: AuthFormProps) {
   const router = useRouter();
-  const { setUserProfile, showToast } = useSusu();
+  const searchParams = useSearchParams();
+  const { state, isHydrating, setUserProfile, refreshWallet, showToast } =
+    useSusu();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [countryCode, setCountryCode] = useState("NG +234");
@@ -25,6 +43,13 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [submitting, setSubmitting] = useState(false);
 
   const isSignup = mode === "signup";
+  const nextPath = getSafeNextPath(searchParams.get("next"));
+
+  useEffect(() => {
+    if (!isHydrating && (state.user.email || state.user.walletAddress)) {
+      router.replace(nextPath);
+    }
+  }, [isHydrating, state.user.email, state.user.walletAddress, nextPath, router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,7 +70,6 @@ export function AuthForm({ mode }: AuthFormProps) {
     try {
       const dialCode = countryCode.split(" ")[1] ?? "+234";
       const formattedPhone = phone.trim() ? `${dialCode}${phone.trim()}` : "";
-
       const endpoint = isSignup ? "/api/auth/signup" : "/api/auth/login";
       const payload = isSignup
         ? {
@@ -64,7 +88,6 @@ export function AuthForm({ mode }: AuthFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
       const data = await res.json();
 
       if (!res.ok) {
@@ -78,12 +101,15 @@ export function AuthForm({ mode }: AuthFormProps) {
         email: user.email ?? "",
         phone: user.phone ?? "",
       });
+      await refreshWallet();
 
       const firstName = user.fullName.split(/\s+/)[0];
       showToast(
-        isSignup ? `Welcome to SusuVault, ${firstName}!` : `Welcome back, ${firstName}`
+        isSignup
+          ? `Welcome to SusuVault, ${firstName}!`
+          : `Welcome back, ${firstName}`
       );
-      router.push("/dashboard");
+      router.push(nextPath);
     } catch {
       setError("Network error. Please check your connection and try again.");
     } finally {
@@ -126,9 +152,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             onChangeTerms={setAcceptedTerms}
           />
 
-          {error && (
-            <p className="text-xs font-medium text-rose-400">{error}</p>
-          )}
+          {error && <p className="text-xs font-medium text-rose-400">{error}</p>}
 
           <button
             type="submit"
@@ -155,9 +179,16 @@ export function AuthForm({ mode }: AuthFormProps) {
               {isSignup ? "Log in" : "Create account"}
             </Link>
           </p>
-
         </div>
       </div>
     </main>
+  );
+}
+
+export function AuthForm({ mode }: AuthFormProps) {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[#0B1120]" />}>
+      <AuthFormInner mode={mode} />
+    </Suspense>
   );
 }

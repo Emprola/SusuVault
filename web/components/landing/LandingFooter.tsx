@@ -46,15 +46,9 @@ export function LandingFooter() {
           <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
             {/* Left column: Copy + CTAs */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
-                <span
-                  aria-hidden="true"
-                  className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#38BDF8]/25"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-                </span>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
                 START WITH YOUR PEOPLE
-              </div>
+              </p>
 
               <h2 className="mt-5 text-3xl font-extrabold leading-[1.08] tracking-[-0.025em] text-white sm:text-4xl lg:text-5xl">
                 Your people. Your savings.

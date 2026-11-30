@@ -15,15 +15,9 @@ export function LandingHero() {
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Left column: Hero copy */}
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B4DFF]">
-              <span
-                aria-hidden="true"
-                className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#38BDF8]/25"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8]" />
-              </span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B4DFF]">
               A SMARTER WAY TO SAVE TOGETHER
-            </div>
+            </p>
 
             <h1 className="mt-4 text-[36px] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#0B1120] sm:text-[46px] lg:text-[52px] xl:text-[56px]">
               Modern Ajo and Susu{" "}
