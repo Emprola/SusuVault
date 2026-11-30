@@ -24,6 +24,7 @@ enum TransactionType {
   TOPUP
   CONTRIBUTION
   PAYOUT
+  WITHDRAWAL
   REFUND
   DEBT_SETTLEMENT
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Plus } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LockedFundsList } from "@/components/LockedFundsList";
@@ -12,7 +12,7 @@ import { useSusu } from "@/lib/susuvaultStore";
 
 export default function WalletPage() {
   const { state, hideBalances, toggleHideBalances } = useSusu();
-  const [modal, setModal] = useState<"add" | null>(null);
+  const [modal, setModal] = useState<"add" | "withdraw" | null>(null);
   const [showAllTx, setShowAllTx] = useState(false);
 
   const totalLocked = state.lockedFunds.reduce(
@@ -50,7 +50,7 @@ export default function WalletPage() {
                 {hideBalances ? "••••••••" : formatNaira(state.walletBalance)}
               </p>
               <p className="text-[11px] text-[#0B1120]/75 mt-0.5">
-                Funds currently available to use
+                Funds currently available to use or withdraw
               </p>
             </div>
             <button
@@ -87,7 +87,7 @@ export default function WalletPage() {
           </div>
         </section>
 
-        <section>
+        <section className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => setModal("add")}
@@ -97,6 +97,17 @@ export default function WalletPage() {
               <Plus className="h-4 w-4" strokeWidth={2.5} />
             </span>
             <span className="text-xs font-semibold">Add money</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setModal("withdraw")}
+            className="w-full rounded-xl border border-slate-700 bg-slate-900/90 text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-slate-800 transition-colors"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#38BDF8]/15 text-[#38BDF8]">
+              <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
+            </span>
+            <span className="text-xs font-semibold">Withdraw</span>
           </button>
         </section>
 
