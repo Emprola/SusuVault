@@ -1,169 +1,153 @@
 # SusuVault Soroban Contract Interface
 
-Status: Buildathon baseline specification for team alignment (Adejumoke & TM) — Target submission: December 1, 2026.
+## Live Deployment & Reference Links
 
-## Conventions & Types
+| Resource | Testnet reference |
+| --- | --- |
+| Network | Stellar Testnet; passphrase: `Test SDF Network ; September 2015` |
+| SusuVault contract ID | `CC23SWQJ5DXGFRXYGBYCVOTTQXABZVRSNY4KDQEL7FBZ33JHQUGVGYHL` |
+| SusuVault contract explorer | [https://stellar.expert/explorer/testnet/contract/CC23SWQJ5DXGFRXYGBYCVOTTQXABZVRSNY4KDQEL7FBZ33JHQUGVGYHL](https://stellar.expert/explorer/testnet/contract/CC23SWQJ5DXGFRXYGBYCVOTTQXABZVRSNY4KDQEL7FBZ33JHQUGVGYHL) |
+| SUSU token contract / SAC ID | `CAAB7RXOAXRQMWPBXUFF76RD4YZ337M3ORJJ2IZURPF43PSSOB7QUK7I` |
+| SUSU token explorer | [https://stellar.expert/explorer/testnet/contract/CAAB7RXOAXRQMWPBXUFF76RD4YZ337M3ORJJ2IZURPF43PSSOB7QUK7I](https://stellar.expert/explorer/testnet/contract/CAAB7RXOAXRQMWPBXUFF76RD4YZ337M3ORJJ2IZURPF43PSSOB7QUK7I) |
+| Live web app | [https://susuvault-ng.vercel.app/](https://susuvault-ng.vercel.app/) |
+| Product Requirements (PRD) | [https://docs.google.com/document/d/1IX_oLv5MWMbgLws9TgMDLCOUD7P5wtio/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true](https://docs.google.com/document/d/1IX_oLv5MWMbgLws9TgMDLCOUD7P5wtio/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true) |
+| Pitch Deck | [https://docs.google.com/presentation/d/1YTl3MYY83cDZAEnD023E6pFKNWuwgfKs/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true](https://docs.google.com/presentation/d/1YTl3MYY83cDZAEnD023E6pFKNWuwgfKs/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true) |
+| Product Roadmap | [https://docs.google.com/presentation/d/1W9jCBz-GAEp9PFNnXAU5d_iWcZlI2BzH/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true](https://docs.google.com/presentation/d/1W9jCBz-GAEp9PFNnXAU5d_iWcZlI2BzH/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true) |
+| Business Model | [https://docs.google.com/presentation/d/1IKWKtQN2RNO7vtxuzFtlpUkLAMD1O8_A/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true](https://docs.google.com/presentation/d/1IKWKtQN2RNO7vtxuzFtlpUkLAMD1O8_A/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true) |
 
-- `env: Env` — Soroban execution environment (ledger timestamps, sequence, auth, storage, and events).
-- `Address` — Stellar account or contract address.
-- `i128` — Signed 128-bit integer for token/naira-scaled amounts (validated `> 0` where required).
-- `u32` — Unsigned 32-bit integer for member counts, round numbers, indices, and reliability scores.
-- `u64` — Unsigned 64-bit integer for circle IDs, ledger timestamps, and durations in seconds.
-- `Result<T, ContractError>` — Typed contract errors using `#[contracterror]` (`#[repr(u32)]`).
+Contract source of truth: `contracts/contracts/susuvault/src/{lib.rs,circle.rs,errors.rs,storage.rs,types.rs}`. The web integration currently uses Stellar Testnet RPC and Horizon endpoints.
 
-## Core Data Types
+## Conventions and types
 
-- `CircleStatus`: `Open`, `Active`, `Completed`, `Cancelled`
-- `CircleInfo`:
-  - `id: u64`
-  - `creator: Address`
-  - `token: Address`
-  - `contribution_amount: i128`
-  - `max_members: u32` (range `3..=10`)
-  - `member_count: u32` (`0` upon creation)
-  - `join_deadline: u64` (ledger timestamp in seconds)
-  - `round_duration: u64` (duration in seconds, `>= 60`)
-  - `current_round: u32` (`0` before start, `1..=max_members` during active rounds)
-  - `round_deadline: u64` (ledger timestamp in seconds)
-  - `grace_period: u64` (`max(round_duration / 4, 30)` seconds after `round_deadline` before `settle_missed` is allowed)
-  - `pot_amount: i128` (`contribution_amount * max_members as i128`)
-  - `status: CircleStatus`
-  - `order_locked: bool`
-- `MemberInfo`:
-  - `address: Address`
-  - `payout_position: u32` (`1..=max_members`, initially assigned by join order)
-  - `confirmed_order: bool`
-  - `contributed_current_round: bool`
-  - `holdback_amount: i128` (`0` in buildathon v1; reserved for future risk tiers)
-  - `debt: i128` (outstanding unpaid obligation across circles)
-  - `reliability_score: u32` (starts at `100`, reduced on missed payments)
+- `Address`: Stellar account or contract address.
+- `i128`: token amount in stroops; contributions must be positive.
+- `u32`: member counts, round numbers, payout positions, and reliability scores.
+- `u64`: circle ID, ledger timestamp, and durations in seconds.
+- `Result<T, ContractError>`: contract result with the error codes below.
+- `CircleStatus`: `Open`, `Active`, `Completed`, `Cancelled`.
 
-## Locked Buildathon Rules Summary
+`CircleInfo` fields: `id: u64`, `creator: Address`, `token: Address`, `contribution_amount: i128`, `max_members: u32`, `member_count: u32`, `join_deadline: u64`, `round_duration: u64`, `current_round: u32`, `round_deadline: u64`, `grace_period: u64`, `pot_amount: i128`, `status: CircleStatus`, `order_locked: bool`.
 
-- **Membership:** `3..=10` members. `create_circle` initializes `member_count = 0`; the creator also calls `join_circle` if participating as a member. Joining closes at `join_deadline` or when `max_members` is reached. Members with `debt > 0` cannot join new circles.
-- **Contributions & Payouts:** Every member contributes `contribution_amount` each round (including the round recipient). Once all `max_members` contribute in the current round, `pot_amount` is sent to that round's recipient and the circle advances or completes.
-- **Payout Order & Fallback:** Initial `payout_position` follows join order (`1..=max_members`) and can be adjusted/confirmed via `confirm_order`. If not locked by the confirmation deadline, fallback shuffles deterministically using ledger sequence, ledger timestamp, and `circle_id` (not cryptographic randomness).
-- **Holdback:** Set to `0` for the buildathon demo so recipients receive the full pot and implementation stays reliable within the buildathon timeline.
-- **Missed Payments:** After `round_deadline + grace_period`, permissionless `settle_missed` records unpaid `contribution_amount` as `debt` and lowers `reliability_score`.
+`MemberInfo` fields: `address: Address`, `payout_position: u32`, `confirmed_order: bool`, `contributed_current_round: bool`, `holdback_amount: i128`, `debt: i128`, `reliability_score: u32`.
 
-## Error Codes (`ContractError`)
+## Implemented contract functions
 
-| Code | Variant                       | Meaning                                                  |
-| :--- | :---------------------------- | :------------------------------------------------------- |
-| `1`  | `InvalidMemberCount`          | `max_members` is outside `3..=10`                        |
-| `2`  | `InvalidAmount`               | `contribution <= 0`                                      |
-| `3`  | `InvalidDeadline`             | `join_deadline <= current_timestamp`                     |
-| `4`  | `InvalidDuration`             | `round_duration < 60`                                    |
-| `5`  | `CircleNotFound`              | No circle exists for `circle_id`                         |
-| `6`  | `CircleNotOpen`               | Circle status is not `Open`                              |
-| `7`  | `DeadlinePassed`              | Current ledger timestamp exceeds `join_deadline`         |
-| `8`  | `CircleFull`                  | Circle has already reached `max_members`                 |
-| `9`  | `AlreadyMember`               | Address has already joined this circle                   |
-| `10` | `HasOutstandingDebt`          | Member has `debt > 0` from a prior circle                |
-| `11` | `NotAMember`                  | Address is not a member of this circle                   |
-| `12` | `CircleNotActive`             | Circle status is not `Active`                            |
-| `13` | `AlreadyContributed`          | Member has already contributed in `current_round`        |
-| `14` | `RoundDeadlinePassed`         | Current ledger timestamp exceeds `round_deadline`        |
-| `15` | `RecipientNotFound`           | No member matches the active round payout position       |
-| `16` | `InvalidCircleState`          | Circle status is invalid for order confirmation          |
-| `17` | `AlreadyConfirmed`            | Member or circle has already confirmed/locked order      |
-| `18` | `DeadlineNotReached`          | Current ledger timestamp has not passed `join_deadline`  |
-| `19` | `GracePeriodNotElapsed`       | Current ledger timestamp is before or at grace cutoff    |
-| `20` | `AlreadyContributedOrSettled` | Member already contributed or was settled for this round |
+The `env: Env` argument is supplied by Soroban and is omitted from the invocation arguments below.
 
-## Functions
+### `create_circle`
 
-### 1. `create_circle` — _Implemented_
+```rust
+create_circle(
+    creator: Address,
+    token: Address,
+    contribution: i128,
+    max_members: u32,
+    join_deadline: u64,
+    round_duration: u64,
+) -> Result<u64, ContractError>
+```
 
-Creates a new circle in `Open` status with `member_count = 0`.
+Requires creator authorization. Validates `max_members` in `3..=10`, positive contribution, future join deadline, and duration of at least 60 seconds. Creates an `Open` circle with zero members and round, `pot_amount = contribution * max_members`, and `grace_period = max(round_duration / 4, 30)`.
 
-- **Inputs:**
-  - `creator: Address`
-  - `token: Address`
-  - `contribution: i128`
-  - `max_members: u32`
-  - `join_deadline: u64`
-  - `round_duration: u64`
-- **Output:** `Result<u64, ContractError>` (new `circle_id`)
-- **Authorization:** `creator.require_auth()`
-- **Errors:** `InvalidMemberCount`, `InvalidAmount`, `InvalidDeadline`, `InvalidDuration`
-- **State Transition:** Persists `CircleInfo` with `status = Open`, `member_count = 0`, `current_round = 0`, `grace_period = max(round_duration / 4, 30)`, and `order_locked = false`.
+### `join_circle`
 
-### 2. `join_circle` — _Implemented_
+```rust
+join_circle(circle_id: u64, member: Address) -> Result<bool, ContractError>
+```
 
-Adds a member before `join_deadline` if they have no outstanding debt. Starts Round 1 when `max_members` is reached.
+Requires member authorization. Adds the member at the next join-order payout position, provided the circle is open, the deadline has not passed, the member is not already present, and global debt is zero. Returns `true` only when this join fills and activates the circle; activation starts round 1 and sets its deadline. The creator is not joined automatically and must call this function if participating.
 
-- **Inputs:**
-  - `circle_id: u64`
-  - `member: Address`
-- **Output:** `Result<bool, ContractError>` (`true` if the circle just became `Active`)
-- **Authorization:** `member.require_auth()`
-- **Errors:** `CircleNotFound`, `CircleNotOpen`, `DeadlinePassed`, `CircleFull`, `AlreadyMember`, `HasOutstandingDebt`
-- **State Transition:** Increments `member_count` and stores `MemberInfo` with `payout_position = member_count`. When `member_count == max_members`, sets `status = Active`, `current_round = 1`, and `round_deadline = env.ledger().timestamp() + round_duration`.
+### `get_circle`
 
-### 3. `get_circle` — _Implemented_
+```rust
+get_circle(circle_id: u64) -> Result<CircleInfo, ContractError>
+```
 
-Returns the current `CircleInfo` for `circle_id`.
+Read-only; returns the stored circle or `CircleNotFound`.
 
-- **Inputs:** `circle_id: u64`
-- **Output:** `Result<CircleInfo, ContractError>`
-- **Authorization:** None (read-only)
-- **Errors:** `CircleNotFound`
+### `get_member`
 
-### 4. `get_member` — _Implemented_
+```rust
+get_member(circle_id: u64, member: Address) -> Result<MemberInfo, ContractError>
+```
 
-Returns the `MemberInfo` for `member` in `circle_id`.
+Read-only; first verifies the circle exists, then returns that circle's member record or `NotAMember`.
 
-- **Inputs:** `circle_id: u64`, `member: Address`
-- **Output:** `Result<MemberInfo, ContractError>`
-- **Authorization:** None (read-only)
-- **Errors:** `CircleNotFound`, `NotAMember`
+### `confirm_order`
 
-### 5. `confirm_order` — _Implemented_
+```rust
+confirm_order(circle_id: u64, member: Address) -> Result<bool, ContractError>
+```
 
-Records a member's confirmation of the payout order and locks it once all members have confirmed.
+Requires member authorization. Marks the member's current join-order position confirmed. Returns `true` when all members of a full circle have confirmed and `order_locked` is set. This function does not change payout positions; there is no timeout shuffle or fallback implementation in the current source.
 
-- **Inputs:**
-  - `circle_id: u64`
-  - `member: Address`
-- **Output:** `Result<bool, ContractError>` (`true` when `order_locked` becomes `true`)
-- **Authorization:** `member.require_auth()`
-- **Errors:** `CircleNotFound`, `NotAMember`, `InvalidCircleState`, `AlreadyConfirmed`
-- **State Transition:** Sets `confirmed_order = true` for `member`; sets `order_locked = true` if all members have confirmed.
+### `contribute`
 
-### 6. `contribute` — _Implemented_
+```rust
+contribute(circle_id: u64, member: Address) -> Result<bool, ContractError>
+```
 
-Transfers `contribution_amount` from `member` to the contract for the active round and triggers payout once all members have contributed.
+Requires member authorization and token transfer authorization. Transfers exactly `contribution_amount` from the member to the contract. When every circle member has contributed, transfers `pot_amount` to the member whose `payout_position` equals `current_round`, resets the round contribution flags, and advances the round or marks the circle `Completed`. Returns `true` when that call completes the round and payout. Token-client transfer failures are Soroban invocation failures, not `ContractError` variants.
 
-- **Inputs:**
-  - `circle_id: u64`
-  - `member: Address`
-- **Output:** `Result<bool, ContractError>` (`true` if payout was executed for this round)
-- **Authorization:** `member.require_auth()` plus token transfer authorization
-- **Errors:** `CircleNotFound`, `CircleNotActive`, `NotAMember`, `AlreadyContributed`, `RoundDeadlinePassed`, `RecipientNotFound` (token `Client::transfer` panics on insufficient balance or token errors)
-- **State Transition:** Marks `contributed_current_round = true` and transfers tokens. When all members have contributed for `current_round`, transfers `pot_amount` to the round's payout recipient, resets round flags, and either increments `current_round` with a new `round_deadline` or sets `status = Completed`.
+### `settle_missed`
 
-### 7. `settle_missed` — _Implemented_
+```rust
+settle_missed(
+    circle_id: u64,
+    caller: Address,
+    defaulter: Address,
+) -> Result<(), ContractError>
+```
 
-Handles a member who failed to contribute by `round_deadline + grace_period`.
+Requires caller authorization and is callable after `round_deadline + grace_period`. For an active circle member who has neither contributed nor already been settled for the round, adds one contribution to their debt, reduces reliability by 15 (floor 0), persists both values across circles, and marks the round settled for that member. It does not collect funds, pay missing contributions to the pot, advance the round, or clear debt.
 
-- **Inputs:**
-  - `circle_id: u64`
-  - `caller: Address`
-  - `defaulter: Address`
-- **Output:** `Result<(), ContractError>`
-- **Authorization:** `caller.require_auth()`
-- **Errors:** `CircleNotFound`, `CircleNotActive`, `NotAMember`, `GracePeriodNotElapsed`, `AlreadyContributedOrSettled`
-- **State Transition:** Verifies current timestamp is past `round_deadline + grace_period`, adds `contribution_amount` to `defaulter.debt` (and updates persistent member debt), reduces `defaulter.reliability_score` (floored at `0` and updated in persistent member reliability), and marks the member settled for the round.
+### `cancel_and_refund`
 
-### 8. `cancel_and_refund` — _Implemented_
+```rust
+cancel_and_refund(circle_id: u64, caller: Address) -> Result<(), ContractError>
+```
 
-Cancels an `Open` circle whose `join_deadline` has passed without reaching `max_members`, refunding any escrowed contributions.
+Requires caller authorization. An open circle can be cancelled only after its join deadline. Refunds any escrowed contribution tokens to recorded members and sets status to `Cancelled`.
 
-- **Inputs:**
-  - `circle_id: u64`
-  - `caller: Address`
-- **Output:** `Result<(), ContractError>`
-- **Authorization:** `caller.require_auth()`
-- **Errors:** `CircleNotFound`, `CircleNotOpen`, `DeadlineNotReached`
-- **State Transition:** Refunds any held tokens and sets `status = Cancelled`.
+## Contract errors
+
+| Code | Variant | Source behavior |
+| ---: | --- | --- |
+| 1 | `InvalidMemberCount` | `max_members` is outside `3..=10`. |
+| 2 | `InvalidAmount` | Contribution is not positive. |
+| 3 | `InvalidDeadline` | Creation deadline is at or before the current ledger timestamp. |
+| 4 | `InvalidDuration` | Round duration is less than 60 seconds. |
+| 5 | `CircleNotFound` | No stored circle for the ID. |
+| 6 | `CircleNotOpen` | Circle is not `Open`. |
+| 7 | `DeadlinePassed` | Join timestamp is strictly greater than `join_deadline`. |
+| 8 | `CircleFull` | Defined in the enum; normal fill activates the circle first, so a later join returns `CircleNotOpen` (6). |
+| 9 | `AlreadyMember` | Address already joined the circle. |
+| 10 | `HasOutstandingDebt` | Persistent member debt is greater than zero. |
+| 11 | `NotAMember` | No member record exists in the circle. |
+| 12 | `CircleNotActive` | Operation requires an active circle. |
+| 13 | `AlreadyContributed` | Member already contributed in the current round. |
+| 14 | `RoundDeadlinePassed` | Contribution timestamp is strictly greater than `round_deadline`. |
+| 15 | `RecipientNotFound` | No member has payout position equal to the current round. |
+| 16 | `InvalidCircleState` | Order confirmation is attempted after completion or cancellation. |
+| 17 | `AlreadyConfirmed` | Member already confirmed or the order is locked. |
+| 18 | `DeadlineNotReached` | Cancellation is attempted at or before `join_deadline`. |
+| 19 | `GracePeriodNotElapsed` | Settlement is attempted at or before `round_deadline + grace_period`. |
+| 20 | `AlreadyContributedOrSettled` | Defaulter contributed or was already settled this round. |
+
+The join and contribution checks use `timestamp > deadline`, so a call exactly at the deadline is still accepted; cancellation and missed-payment settlement require a timestamp strictly later than their respective cutoff.
+
+## Storage keys
+
+Declared in `types.rs` as `DataKey`:
+
+| Key | Stored value / scope |
+| --- | --- |
+| `CircleCounter` | Next circle ID counter; instance storage |
+| `Circle(u64)` | `CircleInfo`; persistent storage |
+| `Member(u64, Address)` | `MemberInfo`; persistent storage |
+| `CircleMembers(u64)` | Ordered member addresses; persistent storage |
+| `MemberDebt(Address)` | Cross-circle debt; persistent storage |
+| `MemberReliability(Address)` | Cross-circle reliability; persistent storage |
+| `RoundSettled(u64, u32, Address)` | Settlement marker for a circle/round/member; persistent storage |
+
+Defaults are zero debt and reliability `100`. `holdback_amount` is stored as zero in the current join implementation.
