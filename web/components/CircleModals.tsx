@@ -1,38 +1,79 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AlertCircle } from "lucide-react";
+import { useSusu } from "@/lib/susuvaultStore";
+import type { SavingsCircle } from "@/lib/types";
 
 interface CircleModalsProps {
   mode: "create" | "join" | null;
   onClose: () => void;
 }
 
+const ALREADY_JOINED_MSG =
+  "You're already in this circle — you can't join using your own invite code. Share it with others to invite them.";
+
 function extractInviteCode(raw: string): string {
-  const trimmed = raw.trim().replace(/\/+$/, "");
+  const trimmed = raw.trim();
   if (!trimmed) return "";
-  try {
-    if (/^https?:\/\//i.test(trimmed)) {
-      const parsed = new URL(trimmed);
-      const parts = parsed.pathname.split("/").filter(Boolean);
-      return (parts[parts.length - 1] ?? "").trim().toUpperCase();
-    }
-  } catch {
-    // Fall through to slash-based parsing for partial URLs
+
+  const joinPathMatch = trimmed.match(/\/join\/([A-Za-z0-9-]+)/i);
+  if (joinPathMatch?.[1]) {
+    return joinPathMatch[1].toUpperCase();
   }
-  if (trimmed.includes("/")) {
-    const parts = trimmed.split("/").filter(Boolean);
-    return (parts[parts.length - 1] ?? "").trim().toUpperCase();
+
+  const sentenceMatch = trimmed.match(/invite\s+code\s+([A-Za-z0-9-]+)/i);
+  if (sentenceMatch?.[1]) {
+    return sentenceMatch[1].toUpperCase();
   }
-  return trimmed.toUpperCase();
+
+  const cleaned = trimmed.replace(/[\/.,:;!?]+$/, "");
+  if (cleaned.includes("/")) {
+    const parts = cleaned.split("/").filter(Boolean);
+    return (parts[parts.length - 1] ?? "")
+      .replace(/[^A-Za-z0-9-]/g, "")
+      .toUpperCase();
+  }
+
+  return cleaned.replace(/[^A-Za-z0-9-]/g, "").toUpperCase();
+}
+
+function findUserCircleByCode(
+  circles: SavingsCircle[],
+  code: string
+): SavingsCircle | undefined {
+  if (!code) return undefined;
+  return circles.find(
+    (c) =>
+      c.inviteCode.toUpperCase() === code &&
+      (c.schedule.length === 0 || c.schedule.some((m) => m.isCurrentUser))
+  );
 }
 
 export function CircleModals({ mode, onClose }: CircleModalsProps) {
   const router = useRouter();
+  const { state } = useSusu();
   const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [blockedCircle, setBlockedCircle] = useState<SavingsCircle | null>(null);
 
   if (mode !== "join") return null;
+
+  const cleanCurrent = extractInviteCode(inviteCode);
+  const matchedCircle =
+    blockedCircle ??
+    (cleanCurrent.length >= 3
+      ? findUserCircleByCode(state.circles, cleanCurrent) ?? null
+      : null);
+
+  function resetAndClose() {
+    setError(null);
+    setBlockedCircle(null);
+    setInviteCode("");
+    onClose();
+  }
 
   function handleContinue(e: React.FormEvent) {
     e.preventDefault();
@@ -41,9 +82,15 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
       setError("Enter a valid invitation code or join link.");
       return;
     }
-    setError(null);
-    setInviteCode("");
-    onClose();
+
+    const existing = findUserCircleByCode(state.circles, cleanCode);
+    if (existing) {
+      setBlockedCircle(existing);
+      setError(null);
+      return;
+    }
+
+    resetAndClose();
     router.push(`/join/${encodeURIComponent(cleanCode)}`);
   }
 
@@ -67,7 +114,7 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
           </p>
         </div>
 
-        <form onSubmit={handleContinue} className="mt-5 space-y-5">
+        <form onSubmit={handleContinue} className="mt-5 space-y-4">
           <div className="space-y-1.5">
             <label
               htmlFor="join-invite-code"
@@ -80,7 +127,12 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
               type="text"
               value={inviteCode}
               onChange={(e) => {
-                setInviteCode(e.target.value);
+                const next = e.target.value;
+                const autoExtracted = /\/join\/|invite\s+code\s+/i.test(next)
+                  ? extractInviteCode(next)
+                  : next;
+                setInviteCode(autoExtracted);
+                setBlockedCircle(null);
                 if (error) setError(null);
               }}
               placeholder="Enter circle's invitation code"
@@ -90,6 +142,30 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
             />
           </div>
 
+          {matchedCircle && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 space-y-2.5 text-xs text-amber-950"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+                  aria-hidden="true"
+                />
+                <p className="leading-relaxed font-medium">
+                  {ALREADY_JOINED_MSG}
+                </p>
+              </div>
+              <Link
+                href={`/circles/${matchedCircle.id}`}
+                onClick={resetAndClose}
+                className="block w-full rounded-full bg-[#0B4DFF] py-2.5 text-center text-xs font-semibold text-white hover:bg-[#0940D6] transition-colors"
+              >
+                View circle details
+              </Link>
+            </div>
+          )}
+
           {error && (
             <p role="alert" className="text-xs font-medium text-rose-600">
               {error}
@@ -97,19 +173,17 @@ export function CircleModals({ mode, onClose }: CircleModalsProps) {
           )}
 
           <div className="space-y-2.5 pt-1">
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white shadow-md shadow-[#0B4DFF]/25 transition-colors hover:bg-[#0940D6]"
-            >
-              Join circle
-            </button>
+            {!matchedCircle && (
+              <button
+                type="submit"
+                className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white shadow-md shadow-[#0B4DFF]/25 transition-colors hover:bg-[#0940D6]"
+              >
+                Join circle
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => {
-                setError(null);
-                setInviteCode("");
-                onClose();
-              }}
+              onClick={resetAndClose}
               className="w-full py-2 text-center text-sm font-semibold text-[#0B4DFF] transition-colors hover:text-[#0940D6]"
             >
               Cancel

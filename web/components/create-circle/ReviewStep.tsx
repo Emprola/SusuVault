@@ -125,7 +125,12 @@ export function ReviewStep({
 
         <div className="border-t border-slate-100 pt-3.5 space-y-2">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold">Payout and security</h2>
+            <div>
+              <h2 className="text-sm font-bold">Payout and security</h2>
+              <p className="text-[10px] text-slate-400">
+                Enforced by Buildathon v1 smart contract
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => onEdit("section-security")}
@@ -146,15 +151,15 @@ export function ReviewStep({
             <span className="font-semibold">
               {form.securityDepositEnabled
                 ? `Enabled · ${formatNaira(depositAmount, false)}`
-                : "Disabled"}
+                : "Not required (v1)"}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-slate-500">Early payout holdback</span>
             <span className="font-semibold">
-              {form.holdbackEnabled
+              {form.holdbackEnabled && form.holdbackPercent > 0
                 ? `Enabled · ${form.holdbackPercent}%`
-                : "Disabled"}
+                : "0% (Not required in v1)"}
             </span>
           </div>
           <div className="flex justify-between">

@@ -117,7 +117,11 @@ export function JoinCircleSummarySection(props: JoinCircleDetailsProps) {
           </div>
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">Start date</span>
-            <span className="font-bold">{formatDisplayDate(startDateLabel)}</span>
+            <span className="font-bold">
+              {startDateLabel === "Starts when full"
+                ? startDateLabel
+                : formatDisplayDate(startDateLabel)}
+            </span>
           </div>
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">Payout order</span>

@@ -26,12 +26,12 @@ export const DEFAULT_CREATE_FORM: CreateCircleFormState = {
   customDurationSeconds: "86400",
   joinDeadline: "2026-12-15",
   firstContributionDate: "2026-12-20",
-  payoutOrder: "negotiation",
+  payoutOrder: "fixed",
   securityDepositEnabled: false,
-  securityDepositAmount: "50000",
-  holdbackEnabled: true,
-  holdbackPercent: 20,
-  latePolicyDuration: "1 week",
+  securityDepositAmount: "0",
+  holdbackEnabled: false,
+  holdbackPercent: 0,
+  latePolicyDuration: "24 hours",
 };
 
 export function getRoundDurationSeconds(form: CreateCircleFormState): number {

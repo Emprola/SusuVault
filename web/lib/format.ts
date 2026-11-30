@@ -44,15 +44,51 @@ export function getInitials(name: string): string {
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
-export function formatDisplayDate(isoDate: string): string {
-  if (!isoDate) return "TBD";
-  const parsed = new Date(`${isoDate}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return isoDate;
-  return parsed.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+export function formatDisplayDate(dateInput: string): string {
+  const trimmed = dateInput.trim();
+  if (!trimmed) return "TBD";
+
+  // Full ISO date (YYYY-MM-DD) or ISO timestamp
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+    const parsed = new Date(
+      trimmed.length === 10 ? `${trimmed}T00:00:00` : trimmed
+    );
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    }
+  }
+
+  // Yearless display strings like "Dec 14" or "14 Dec" (avoid Chrome 2001 default)
+  if (/^([A-Za-z]{3,9}\s+\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9})$/.test(trimmed)) {
+    const activeYear = Math.max(2026, new Date().getFullYear());
+    const parsed = new Date(`${trimmed} ${activeYear}`);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    }
+    return `${trimmed} ${activeYear}`;
+  }
+
+  // Only parse other date strings that explicitly contain a 4-digit year
+  if (/\b\d{4}\b/.test(trimmed)) {
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    }
+  }
+
+  return trimmed;
 }
 
 export function frequencyLabel(frequency: CircleFrequency): string {

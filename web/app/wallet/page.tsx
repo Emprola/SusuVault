@@ -11,7 +11,7 @@ import { formatNaira } from "@/lib/format";
 import { useSusu } from "@/lib/susuvaultStore";
 
 export default function WalletPage() {
-  const { state, hideBalances, toggleHideBalances } = useSusu();
+  const { state, isHydrating, hideBalances, toggleHideBalances } = useSusu();
   const [modal, setModal] = useState<"add" | "withdraw" | null>(null);
   const [showAllTx, setShowAllTx] = useState(false);
 
@@ -46,9 +46,16 @@ export default function WalletPage() {
               <p className="text-xs font-medium text-[#0B1120]/80">
                 Available wallet balance
               </p>
-              <p className="text-[28px] font-extrabold tracking-tight leading-tight mt-0.5">
-                {hideBalances ? "••••••••" : formatNaira(state.walletBalance)}
-              </p>
+              {isHydrating ? (
+                <div
+                  aria-label="Loading available balance"
+                  className="mt-1.5 h-8 w-44 animate-pulse rounded-lg bg-[#0B1120]/15"
+                />
+              ) : (
+                <p className="text-[28px] font-extrabold tracking-tight leading-tight mt-0.5">
+                  {hideBalances ? "••••••••" : formatNaira(state.walletBalance)}
+                </p>
+              )}
               <p className="text-[11px] text-[#0B1120]/75 mt-0.5">
                 Funds currently available to use
               </p>
@@ -72,17 +79,25 @@ export default function WalletPage() {
               <p className="text-[11px] font-medium text-[#0B1120]/80">
                 Pending
               </p>
-              <p className="text-base font-extrabold mt-0.5">
-                {hideBalances ? "••••••" : formatNaira(state.pendingBalance)}
-              </p>
+              {isHydrating ? (
+                <div className="mt-1.5 h-5 w-24 animate-pulse rounded-md bg-[#0B1120]/15" />
+              ) : (
+                <p className="text-base font-extrabold mt-0.5">
+                  {hideBalances ? "••••••" : formatNaira(state.pendingBalance)}
+                </p>
+              )}
             </div>
             <div>
               <p className="text-[11px] font-medium text-[#0B1120]/80">
                 Locked
               </p>
-              <p className="text-base font-extrabold mt-0.5">
-                {hideBalances ? "••••••" : formatNaira(totalLocked)}
-              </p>
+              {isHydrating ? (
+                <div className="mt-1.5 h-5 w-24 animate-pulse rounded-md bg-[#0B1120]/15" />
+              ) : (
+                <p className="text-base font-extrabold mt-0.5">
+                  {hideBalances ? "••••••" : formatNaira(totalLocked)}
+                </p>
+              )}
             </div>
           </div>
         </section>
