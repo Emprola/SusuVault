@@ -57,6 +57,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
     e.preventDefault();
     if (submitting) return;
     setError(null);
+    setSubmitting(true);
 
     try {
       const numeric = Number(amount);
@@ -88,20 +89,6 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
     } finally {
       setSubmitting(false);
     }
-
-    setSubmitting(true);
-    window.setTimeout(() => {
-      setSubmitting(false);
-      showToast(
-        `Withdrawal preview recorded for ${formatNaira(numeric, false)} to ${bankName}`
-      );
-      setReceipt({
-        kind: "withdraw",
-        amount: numeric,
-        channel: `${bankName} · ••••••${accountNumber.trim().slice(-4)}`,
-        note: "Simulated bank-rail withdrawal receipt on Stellar Testnet. Live NGN bank settlement activates on mainnet.",
-      });
-    }, 550);
   }
 
   if (receipt) {
@@ -141,7 +128,9 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
           <div className="space-y-2.5 text-xs border-t border-b border-slate-100 py-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Recipient</span>
-              <span className="font-semibold text-right">{receipt.accountName}</span>
+              <span className="font-semibold text-right">
+                {receipt.accountName}
+              </span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Bank</span>
@@ -149,11 +138,15 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Account Number</span>
-              <span className="font-mono font-semibold">{receipt.accountNumber}</span>
+              <span className="font-mono font-semibold">
+                {receipt.accountNumber}
+              </span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">NIP Reference</span>
-              <span className="font-mono font-semibold">{receipt.reference}</span>
+              <span className="font-mono font-semibold">
+                {receipt.reference}
+              </span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Stellar Settlement</span>
@@ -238,7 +231,9 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
                   placeholder="0123456789"
                   value={accountNumber}
                   onChange={(e) =>
-                    setAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 10))
+                    setAccountNumber(
+                      e.target.value.replace(/\D/g, "").slice(0, 10)
+                    )
                   }
                   disabled={submitting}
                   required
@@ -295,8 +290,11 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
           <div className="grid grid-cols-4 gap-2">
             {PRESETS.map((preset) => (
               <button
+                key={preset}
                 type="button"
-                disabled={submitting || (isWithdraw && preset > state.walletBalance)}
+                disabled={
+                  submitting || (isWithdraw && preset > state.walletBalance)
+                }
                 onClick={() => setAmount(String(preset))}
                 className={`rounded-xl py-2 text-xs font-semibold border transition-colors disabled:opacity-40 ${
                   Number(amount) === preset
@@ -304,13 +302,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
               >
-                {submitting
-                  ? isAdd
-                    ? "Minting on Stellar Testnet..."
-                    : "Processing transfer..."
-                  : isAdd
-                    ? "Fund wallet (Paystack / Bank)"
-                    : "Withdraw funds"}
+                {formatNaira(preset, false)}
               </button>
             ))}
           </div>
