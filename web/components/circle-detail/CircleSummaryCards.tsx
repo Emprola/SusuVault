@@ -19,35 +19,29 @@ export function CircleSummaryCards({
   onContribute,
   onToggleSchedule,
 }: CircleSummaryCardsProps) {
-  const completedRounds =
-    circle.status === "completed"
+  const isRecruiting = circle.status === "upcoming";
+  const completedRounds = isRecruiting
+    ? 0
+    : circle.status === "completed"
       ? circle.totalRounds
       : Math.max(0, circle.currentRound - 1);
   const pct =
-    circle.totalRounds > 0
+    !isRecruiting && circle.totalRounds > 0
       ? Math.round((completedRounds / circle.totalRounds) * 100)
       : 0;
   const totalPool = circle.contribution * circle.maxMembers;
 
-  const badgeStyle =
-    circle.status === "completed"
-      ? "bg-emerald-50 text-emerald-600"
-      : circle.status === "upcoming"
-        ? "bg-sky-50 text-sky-700"
-        : "bg-emerald-50 text-emerald-600";
-
   const badgeLabel =
     circle.status === "completed"
       ? "Completed"
-      : circle.status === "upcoming"
-        ? "Open"
+      : isRecruiting
+        ? "Recruiting"
         : "Active";
 
-  const isForming = circle.status === "upcoming";
-  const buttonDisabled = userHasPaidRound || contributing || isForming;
+  const buttonDisabled = userHasPaidRound || contributing || isRecruiting;
 
-  const buttonLabel = isForming
-    ? "Waiting for members to join"
+  const buttonLabel = isRecruiting
+    ? "Make contribution"
     : contributing
       ? "Confirming on Stellar..."
       : userHasPaidRound
@@ -56,7 +50,7 @@ export function CircleSummaryCards({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl bg-white text-[#0B1120] p-4 space-y-3.5 shadow-sm">
+      <section className="rounded-2xl bg-white text-[#0B1120] p-4 sm:p-5 space-y-3.5 shadow-sm">
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-xs text-slate-500">Total pool per round</p>
@@ -64,9 +58,7 @@ export function CircleSummaryCards({
               {formatNaira(totalPool, false)}
             </p>
           </div>
-          <span
-            className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
-          >
+          <span className="rounded-md bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
             {badgeLabel}
           </span>
         </div>
@@ -94,22 +86,22 @@ export function CircleSummaryCards({
           <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
             <div
               className="h-full rounded-full bg-[#38BDF8] transition-all"
-              style={{
-                width: `${Math.max(pct, circle.currentRound > 0 ? 6 : 2)}%`,
-              }}
+              style={{ width: `${pct}%` }}
             />
           </div>
           <p className="text-[11px] text-slate-500">
             {completedRounds} of {circle.totalRounds} payout rounds completed
             {circle.status === "active"
               ? ` · Round ${circle.currentRound} in progress`
-              : ""}
+              : isRecruiting
+                ? ` · ${circle.memberCount} of ${circle.maxMembers} members joined`
+                : ""}
           </p>
         </div>
       </section>
 
       {circle.status !== "completed" && (
-        <section className="rounded-2xl bg-[#BAE6FD] text-[#0B1120] p-4 space-y-3">
+        <section className="rounded-2xl bg-[#BAE6FD] text-[#0B1120] p-4 sm:p-5 space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-xs font-medium text-[#0B1120]/80">
@@ -121,27 +113,35 @@ export function CircleSummaryCards({
             </div>
             <span
               className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
-                userHasPaidRound
-                  ? "bg-emerald-50 text-emerald-700"
-                  : circle.dueSoon
-                    ? "bg-rose-50 text-rose-500"
-                    : "bg-white/80 text-[#0B1120]"
+                isRecruiting
+                  ? "bg-white/85 text-slate-600"
+                  : userHasPaidRound
+                    ? "bg-emerald-50 text-emerald-700"
+                    : circle.dueSoon
+                      ? "bg-rose-50 text-rose-500"
+                      : "bg-white/80 text-[#0B1120]"
               }`}
             >
-              {userHasPaidRound
-                ? "Paid"
-                : circle.dueSoon
-                  ? "Due soon"
-                  : "Upcoming"}
+              {isRecruiting
+                ? "Recruiting"
+                : userHasPaidRound
+                  ? "Paid"
+                  : circle.dueSoon
+                    ? "Due soon"
+                    : "Upcoming"}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-[#0B1120]/75">Due {circle.dueDateFull}</span>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-[#0B1120]/75">
+              {isRecruiting
+                ? "Waiting for circle to fill"
+                : `Due ${circle.dueDateFull}`}
+            </span>
             <button
               type="button"
               onClick={onToggleSchedule}
-              className="inline-flex items-center gap-0.5 font-semibold text-[#0B4DFF] hover:underline"
+              className="inline-flex items-center gap-0.5 font-semibold text-[#0B4DFF] hover:underline shrink-0"
             >
               View schedule
               <ChevronRight className="h-3.5 w-3.5" />
@@ -152,14 +152,23 @@ export function CircleSummaryCards({
             type="button"
             onClick={onContribute}
             disabled={buttonDisabled}
-            className={`w-full rounded-full py-2.5 text-sm font-semibold text-white transition-colors ${
-              userHasPaidRound
-                ? "bg-emerald-600 opacity-90"
-                : "bg-[#0B4DFF] hover:bg-[#0940D6] disabled:opacity-60 disabled:cursor-not-allowed"
+            className={`w-full rounded-full py-2.5 text-sm font-semibold transition-colors ${
+              isRecruiting
+                ? "bg-slate-300/90 text-slate-500 cursor-not-allowed"
+                : userHasPaidRound
+                  ? "bg-emerald-600 text-white opacity-90"
+                  : "bg-[#0B4DFF] text-white hover:bg-[#0940D6] disabled:opacity-60 disabled:cursor-not-allowed"
             }`}
           >
             {buttonLabel}
           </button>
+
+          {isRecruiting && (
+            <p className="text-center text-[11px] font-medium text-[#0B1120]/75">
+              Waiting for circle to fill ({circle.memberCount} of{" "}
+              {circle.maxMembers} members joined)
+            </p>
+          )}
         </section>
       )}
     </div>

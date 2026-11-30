@@ -8,8 +8,9 @@ interface CircleCardProps {
 }
 
 export function CircleCard({ circle }: CircleCardProps) {
+  const isRecruiting = circle.status === "upcoming";
   const progress =
-    circle.totalRounds > 0
+    !isRecruiting && circle.totalRounds > 0
       ? Math.round((circle.currentRound / circle.totalRounds) * 100)
       : 0;
 
@@ -70,14 +71,8 @@ export function CircleCard({ circle }: CircleCardProps) {
             Created by {circle.creator} · {circle.members} members
           </p>
         </div>
-        <span
-          className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
-            circle.status === "upcoming"
-              ? "bg-sky-50 text-sky-700"
-              : "bg-emerald-50 text-emerald-600"
-          }`}
-        >
-          {circle.status === "upcoming" ? "Upcoming" : "Active"}
+        <span className="shrink-0 rounded-md bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
+          {isRecruiting ? "Recruiting" : "Active"}
         </span>
       </div>
 
@@ -100,13 +95,15 @@ export function CircleCard({ circle }: CircleCardProps) {
         <div className="flex items-center justify-between text-[11px]">
           <span className="text-slate-500">Circle progress</span>
           <span className="font-semibold text-[#0B1120]">
-            {circle.currentRound} of {circle.totalRounds} rounds
+            {isRecruiting
+              ? `${circle.memberCount} of ${circle.maxMembers} joined`
+              : `${circle.currentRound} of ${circle.totalRounds} rounds`}
           </span>
         </div>
         <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
           <div
             className="h-full rounded-full bg-[#38BDF8] transition-all"
-            style={{ width: `${Math.max(progress, 6)}%` }}
+            style={{ width: `${progress}%` }}
           />
         </div>
       </div>
@@ -114,7 +111,7 @@ export function CircleCard({ circle }: CircleCardProps) {
       <div>
         <p className="text-[11px] text-slate-500">Next contribution</p>
         <p className="text-sm font-bold text-[#0B1120] mt-0.5">
-          {circle.nextContributionDate}
+          {isRecruiting ? "Waiting for circle to fill" : circle.nextContributionDate}
         </p>
       </div>
     </Link>

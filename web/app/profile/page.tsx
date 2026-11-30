@@ -1,91 +1,178 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
-  LogOut,
+  Bell,
+  ChevronRight,
+  Headphones,
+  Lock,
   ShieldCheck,
-  Wallet,
+  SlidersHorizontal,
+  User,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BrandLogo } from "@/components/BrandLogo";
+import {
+  ProfileDetailModal,
+  type ProfileSheetKey,
+} from "@/components/profile/ProfileDetailModal";
+import { getInitials } from "@/lib/format";
 import { useSusu } from "@/lib/susuvaultStore";
 
+const SETTINGS_ROWS: Array<{
+  key: ProfileSheetKey;
+  title: string;
+  subtitle: string;
+  icon: typeof User;
+}> = [
+  { key: "personal", title: "Personal information", subtitle: "Manage your profile details", icon: User },
+  { key: "verification", title: "Account verification", subtitle: "View your verification status", icon: ShieldCheck },
+  { key: "security", title: "Security", subtitle: "Password and wallet protection", icon: Lock },
+  { key: "notifications", title: "Notifications", subtitle: "Manage your notification preferences", icon: Bell },
+  { key: "preferences", title: "Preferences", subtitle: "Manage your app experience", icon: SlidersHorizontal },
+  { key: "support", title: "Help and support", subtitle: "Get assistance with your account", icon: Headphones },
+];
+
 export default function ProfilePage() {
-  const router = useRouter();
-  const { state } = useSusu();
+  const { state, walletMeta, hideBalances, toggleHideBalances, showToast } =
+    useSusu();
+  const [activeSheet, setActiveSheet] = useState<ProfileSheetKey | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const displayName = state.user.name || "SusuVault Member";
+  const reliabilityScores = state.circles
+    .map((c) => c.schedule.find((s) => s.isCurrentUser)?.reliabilityScore)
+    .filter((score): score is number => typeof score === "number");
+  const avgReliability =
+    reliabilityScores.length > 0
+      ? Math.round(
+          reliabilityScores.reduce((sum, s) => sum + s, 0) /
+            reliabilityScores.length
+        )
+      : 100;
+
+  function handleCopyAddress(address: string) {
+    navigator.clipboard?.writeText(address).catch(() => {});
+    showToast("Copied Stellar public address");
+  }
+
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Continue redirect even if logout network call fails
+    } finally {
+      window.location.assign("/");
+    }
+  }
 
   return (
     <AppShell>
       <div className="space-y-6">
-        <header className="space-y-3">
+        <header className="space-y-2.5">
           <div className="md:hidden">
             <BrandLogo variant="inline" href="/dashboard" />
           </div>
-          <div>
-            <h1 className="text-[22px] md:text-2xl font-bold tracking-tight text-white">
-              Profile
-            </h1>
-            <p className="text-xs md:text-sm text-slate-300 mt-0.5">
-              Account settings and Stellar testnet identity.
-            </p>
-          </div>
+          <h1 className="text-[22px] md:text-2xl font-bold tracking-tight text-white">
+            Profile
+          </h1>
         </header>
 
-        <section className="rounded-2xl bg-[#38BDF8] text-[#0B1120] p-5 flex items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0B1120] text-lg font-bold text-white">
-            {state.user.name.slice(0, 1).toUpperCase()}
+        {/* Centred avatar + identity */}
+        <section className="flex flex-col items-center text-center space-y-2.5 pt-1">
+          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#E0F2FE] text-3xl font-extrabold text-[#0B4DFF] shadow-lg shadow-sky-500/10">
+            {getInitials(displayName)}
           </div>
-          <div className="min-w-0">
-            <h2 className="text-lg font-extrabold truncate">
-              {state.user.name}
-            </h2>
-            <p className="text-xs text-[#0B1120]/80 truncate">
-              {state.user.email}
-            </p>
-            <p className="text-xs text-[#0B1120]/75 mt-0.5">
-              {state.user.phone}
-            </p>
+          <div className="space-y-0.5">
+            <h2 className="text-lg font-bold text-white">{displayName}</h2>
+            {state.user.email && (
+              <p className="text-xs text-slate-300">{state.user.email}</p>
+            )}
           </div>
+          <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+            Verified account
+          </span>
         </section>
 
-        <section className="rounded-2xl bg-white text-[#0B1120] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0B4DFF]">
-                <Wallet className="h-4 w-4" />
+        {/* Good standing card */}
+        <section className="rounded-2xl bg-[#BAE6FD] p-4 sm:p-5 text-[#0B1120] space-y-2">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base font-extrabold">Good standing</h3>
+              <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-[#0B4DFF]">
+                {avgReliability}% score
               </span>
-              <div>
-                <p className="text-sm font-bold">Stellar Testnet Wallet</p>
-                <p className="text-xs font-mono text-slate-500">
-                  {state.user.walletAddress}
-                </p>
-              </div>
             </div>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-              Testnet
-            </span>
+            <ShieldCheck
+              className="h-5 w-5 shrink-0 text-[#0B4DFF]"
+              aria-hidden="true"
+            />
           </div>
-
-          <div className="rounded-xl bg-[#E0F2FE] p-3 flex items-start gap-2.5 text-xs">
-            <ShieldCheck className="h-4 w-4 text-[#0B4DFF] shrink-0 mt-0.5" />
-            <span>
-              Soroban smart contracts hold circle funds on Stellar Testnet.
-              Freighter wallet signing connects directly to live testnet calls.
-            </span>
-          </div>
-        </section>
-
-        <section className="space-y-2.5">
+          <p className="text-xs leading-relaxed text-[#0B1120]/80">
+            Your savings activity and completed commitments contribute to your
+            reliability record.
+          </p>
           <button
             type="button"
-            onClick={() => router.push("/")}
-            className="w-full flex items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-semibold text-[#0B1120] hover:bg-slate-100 transition-colors"
+            onClick={() => setActiveSheet("contract")}
+            className="inline-flex items-center gap-0.5 pt-0.5 text-xs font-bold text-[#0B4DFF] hover:underline"
           >
-            <LogOut className="h-4 w-4" />
-            Sign out
+            View contract activity
+            <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </section>
+
+        {/* Grouped settings card */}
+        <section className="rounded-2xl bg-white text-[#0B1120] divide-y divide-slate-100 shadow-sm overflow-hidden">
+          {SETTINGS_ROWS.map(({ key, title, subtitle, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setActiveSheet(key)}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#0B1120] truncate">
+                    {title}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate">{subtitle}</p>
+                </div>
+              </div>
+              <ChevronRight
+                className="h-4 w-4 shrink-0 text-slate-400"
+                aria-hidden="true"
+              />
+            </button>
+          ))}
+        </section>
+
+        {/* Full-width red Log out pill */}
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="w-full rounded-full bg-[#DC2626] py-3.5 text-sm font-semibold text-white shadow-lg shadow-red-600/20 transition-colors hover:bg-[#B91C1C] disabled:opacity-60"
+        >
+          {loggingOut ? "Logging out..." : "Log out"}
+        </button>
       </div>
+
+      <ProfileDetailModal
+        activeSheet={activeSheet}
+        user={state.user}
+        walletMeta={walletMeta}
+        circleCount={state.circles.length}
+        hideBalances={hideBalances}
+        onToggleHideBalances={toggleHideBalances}
+        onCopyAddress={handleCopyAddress}
+        onClose={() => setActiveSheet(null)}
+      />
     </AppShell>
   );
 }

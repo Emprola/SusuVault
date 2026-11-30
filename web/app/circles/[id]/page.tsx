@@ -127,7 +127,11 @@ function CircleDetailContent() {
         <CircleMembersCard
           maxMembers={circle.maxMembers}
           memberCount={circle.memberCount}
+          creator={circle.creator}
+          inviteCode={circle.inviteCode}
+          isRecruiting={circle.status === "upcoming"}
           schedule={circle.schedule}
+          onCopyInvite={copyInviteLink}
         />
 
         <CircleScheduleInfoCards
