@@ -32,7 +32,7 @@ export function LockedFundsList({ items, hideBalances }: LockedFundsListProps) {
         return (
           <div
             key={item.id}
-            className="rounded-2xl bg-white text-[#0B1120] p-4 shadow-sm space-y-2.5"
+            className="rounded-2xl border border-[#0B4DFF]/10 bg-[#F7F9FF] text-[#0B1120] p-4 shadow-[0_12px_32px_rgba(11,77,255,0.08)] space-y-2.5"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -55,7 +55,7 @@ export function LockedFundsList({ items, hideBalances }: LockedFundsListProps) {
                       <Info className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <p className="text-xs text-slate-500 truncate">
+                  <p className="text-xs text-slate-400 truncate">
                     {item.circleName}
                   </p>
                 </div>

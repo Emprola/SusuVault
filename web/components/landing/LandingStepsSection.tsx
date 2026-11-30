@@ -10,7 +10,7 @@ export function LandingStepsSection() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-16 bg-white py-20 text-[#0B1120] lg:py-28"
+      className="scroll-mt-16 border-t border-white/[0.06] bg-gradient-to-b from-[#101B34] to-[#0B1120] py-20 text-white lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
@@ -18,12 +18,12 @@ export function LandingStepsSection() {
             SIMPLE BY DESIGN
           </p>
 
-          <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.03em] text-[#0B1120] sm:text-4xl lg:text-[44px] lg:leading-[1.08]">
+          <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl lg:text-[44px] lg:leading-[1.08]">
             Saving together is{" "}
             <span className="text-[#0B4DFF]">that simple.</span>
           </h2>
 
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-600 sm:text-lg">
+          <p className="mt-4 text-[15px] leading-relaxed text-slate-300 sm:text-lg">
             From joining your circle to receiving your payout, SusuVault keeps
             the process organised and transparent.
           </p>
@@ -32,7 +32,7 @@ export function LandingStepsSection() {
         {/* 3-column desktop bento grid */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:mt-16 lg:gap-8">
           {/* Step 01 */}
-          <article className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:p-7">
+          <article className="flex flex-col rounded-3xl border border-[#0B4DFF]/10 bg-[#F7F9FF] p-6 text-[#0B1120] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B4DFF]/25 hover:shadow-md sm:p-7">
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#0B4DFF]">
                 01
@@ -42,8 +42,8 @@ export function LandingStepsSection() {
               </span>
             </div>
 
-            <div className="mt-5 flex h-48 flex-col justify-center rounded-2xl border border-slate-200/70 bg-[#F8FAFC] p-4">
-              <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs">
+            <div className="mt-5 flex h-48 flex-col justify-center rounded-2xl border border-[#0B4DFF]/10 bg-[#EDF3FF] p-4">
+              <div className="rounded-xl border border-[#0B4DFF]/10 bg-white p-3.5 shadow-xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                     New circle
@@ -52,11 +52,11 @@ export function LandingStepsSection() {
                     v1
                   </span>
                 </div>
-                <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2">
+                <div className="mt-3 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-2">
                   <p className="text-[9px] font-medium text-slate-400">
                     Circle name
                   </p>
-                  <p className="text-xs font-semibold text-[#0B1120]">
+                  <p className="text-xs font-semibold text-white">
                     My Savings Circle
                   </p>
                 </div>
@@ -76,7 +76,7 @@ export function LandingStepsSection() {
           </article>
 
           {/* Step 02 */}
-          <article className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:p-7">
+          <article className="flex flex-col rounded-3xl border border-[#0B4DFF]/10 bg-[#F7F9FF] p-6 text-[#0B1120] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B4DFF]/25 hover:shadow-md sm:p-7">
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#0B4DFF]">
                 02
@@ -86,10 +86,10 @@ export function LandingStepsSection() {
               </span>
             </div>
 
-            <div className="mt-5 flex h-48 flex-col justify-center rounded-2xl border border-slate-200/70 bg-[#F8FAFC] p-4">
-              <div className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-xs">
+            <div className="mt-5 flex h-48 flex-col justify-center rounded-2xl border border-[#0B4DFF]/10 bg-[#EDF3FF] p-4">
+              <div className="rounded-xl border border-[#0B4DFF]/10 bg-white p-3.5 shadow-xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <p className="text-xs font-bold text-[#0B1120]">Payout order</p>
+                  <p className="text-xs font-bold text-white">Payout order</p>
                   <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[9px] font-semibold text-[#0B4DFF]">
                     Locked
                   </span>
@@ -146,7 +146,7 @@ export function LandingStepsSection() {
           </article>
 
           {/* Step 03 */}
-          <article className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:p-7">
+          <article className="flex flex-col rounded-3xl border border-[#0B4DFF]/10 bg-[#F7F9FF] p-6 text-[#0B1120] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B4DFF]/25 hover:shadow-md sm:p-7">
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-bold tracking-[0.14em] text-[#0B4DFF]">
                 03
@@ -156,15 +156,15 @@ export function LandingStepsSection() {
               </span>
             </div>
 
-            <div className="mt-5 flex h-48 flex-col justify-center rounded-2xl border border-slate-200/70 bg-[#F8FAFC] p-4">
-              <div className="rounded-xl border border-slate-200/90 bg-white p-4 text-center shadow-xs">
+            <div className="mt-5 flex h-48 flex-col justify-center rounded-2xl border border-[#0B4DFF]/10 bg-[#EDF3FF] p-4">
+              <div className="rounded-xl border border-[#0B4DFF]/10 bg-white p-4 text-center shadow-xs">
                 <span className="mx-auto flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600">
                   <Check className="h-4 w-4" strokeWidth={2.75} aria-hidden="true" />
                 </span>
                 <p className="mt-2 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-600">
                   PAYOUT COMPLETE
                 </p>
-                <p className="mt-0.5 font-display text-xl font-extrabold tracking-[-0.02em] text-[#0B1120] tabular-nums">
+                <p className="mt-0.5 font-display text-xl font-extrabold tracking-[-0.02em] text-white tabular-nums">
                   ₦300,000<span className="text-xs font-bold text-slate-400">.00</span>
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-400">

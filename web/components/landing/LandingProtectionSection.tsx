@@ -33,11 +33,11 @@ export function LandingProtectionSection() {
 
         {/* 2-column side-by-side equal-height protection cards */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-16 lg:gap-8">
-          {/* Card 1: Security Deposit (Elevated Porcelain White) */}
-          <article className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-7 text-[#0B1120] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] sm:p-9">
+          {/* Card 1: Security Deposit */}
+          <article className="flex flex-col justify-between rounded-3xl border border-[#38BDF8]/20 bg-gradient-to-br from-[#111A2E] to-[#13213C] p-7 text-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.55)] sm:p-9">
             <div>
               <div className="flex items-center justify-between gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-[#0B4DFF]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#38BDF8]/20 bg-[#38BDF8]/10 text-[#38BDF8]">
                   <ShieldCheck className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
@@ -45,11 +45,11 @@ export function LandingProtectionSection() {
                 </span>
               </div>
 
-              <h3 className="mt-7 text-2xl font-extrabold tracking-[-0.025em] text-[#0B1120] sm:text-[26px]">
+              <h3 className="mt-7 text-2xl font-extrabold tracking-[-0.025em] text-white sm:text-[26px]">
                 A buffer for unexpected delays.
               </h3>
 
-              <p className="mt-3.5 text-[15px] leading-relaxed text-slate-600 sm:text-base">
+              <p className="mt-3.5 text-[15px] leading-relaxed text-slate-300 sm:text-base">
                 Members may be required to provide a security deposit that
                 serves as a financial buffer when a contribution is late or
                 missed. Its amount and release conditions are established by the
@@ -57,9 +57,9 @@ export function LandingProtectionSection() {
               </p>
             </div>
 
-            <div className="mt-8 flex items-center gap-2 border-t border-slate-100 pt-5 text-xs font-semibold text-slate-600 sm:text-sm">
+            <div className="mt-8 flex items-center gap-2 border-t border-white/10 pt-5 text-xs font-semibold text-slate-300 sm:text-sm">
               <Check
-                className="h-4 w-4 shrink-0 text-[#0B4DFF]"
+                className="h-4 w-4 shrink-0 text-[#38BDF8]"
                 strokeWidth={2.5}
                 aria-hidden="true"
               />

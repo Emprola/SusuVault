@@ -18,7 +18,7 @@ export function LandingHeroCard() {
       />
 
       {/* Floating top-right verification pill — clear of card text */}
-      <div className="relative z-20 mb-3 ml-auto flex w-fit items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-2 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.45)] sm:absolute sm:-right-3 sm:top-0 sm:mb-0">
+      <div className="relative z-20 mb-3 ml-auto flex w-fit items-center gap-2.5 rounded-2xl border border-[#0B4DFF]/10 bg-[#F7F9FF] px-3.5 py-2 text-[#0B1120] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.45)] sm:absolute sm:-right-3 sm:top-0 sm:mb-0">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#0B4DFF]">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
         </span>
@@ -33,7 +33,7 @@ export function LandingHeroCard() {
       </div>
 
       {/* Main crisp white Founders Circle card */}
-      <div className="relative z-10 rounded-3xl bg-white p-5 text-[#0B1120] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.55)] ring-1 ring-white/20 sm:p-7">
+      <div className="relative z-10 rounded-3xl border border-[#0B4DFF]/10 bg-[#F7F9FF] p-5 text-[#0B1120] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.55)] ring-1 ring-[#38BDF8]/10 sm:p-7">
         {/* Top brand bar */}
         <div className="flex items-center justify-between gap-2">
           <BrandLogo variant="inline" theme="light" size="sm" />

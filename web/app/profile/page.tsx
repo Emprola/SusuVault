@@ -139,23 +139,23 @@ export default function ProfilePage() {
         </section>
 
         {/* Grouped settings card */}
-        <section className="rounded-2xl border border-slate-200/80 bg-white text-[#0B1120] divide-y divide-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.22)] overflow-hidden">
+        <section className="rounded-2xl border border-[#0B4DFF]/10 bg-[#F7F9FF] text-[#0B1120] divide-y divide-[#0B4DFF]/8 shadow-[0_12px_32px_rgba(11,77,255,0.10)] overflow-hidden">
           {SETTINGS_ROWS.map(({ key, title, subtitle, icon: Icon }) => (
             <button
               key={key}
               type="button"
               onClick={() => setActiveSheet(key)}
-              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50"
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#EDF3FF]"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF0FF] text-[#0B4DFF]">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-[#0B1120] truncate">
                     {title}
                   </p>
-                  <p className="text-xs text-slate-500 truncate">{subtitle}</p>
+                  <p className="text-xs text-slate-600 truncate">{subtitle}</p>
                 </div>
               </div>
               <ChevronRight

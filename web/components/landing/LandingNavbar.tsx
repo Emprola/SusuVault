@@ -20,7 +20,7 @@ export function LandingNavbar() {
     !isHydrating && Boolean(state.user.email || state.user.walletAddress);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#070D1A]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-[#38BDF8]/10 bg-gradient-to-r from-[#070D1A]/95 via-[#0B1120]/95 to-[#0A1833]/95 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-6 lg:px-8">
         <div className="flex items-center gap-12">
           <BrandLogo variant="inline" theme="dark" href="/" />

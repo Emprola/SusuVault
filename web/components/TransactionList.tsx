@@ -38,7 +38,7 @@ export function TransactionList({
 
   return (
     <>
-      <div className="rounded-2xl border border-slate-200/80 bg-white text-[#0B1120] divide-y divide-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.22)] overflow-hidden">
+      <div className="rounded-2xl border border-[#0B4DFF]/10 bg-[#F7F9FF] text-[#0B1120] divide-y divide-[#0B4DFF]/8 shadow-[0_12px_32px_rgba(11,77,255,0.10)] overflow-hidden">
         {transactions.map((tx) => {
           const isCredit = tx.direction === "credit";
           return (
@@ -46,7 +46,7 @@ export function TransactionList({
               key={tx.id}
               type="button"
               onClick={() => setSelectedTx(tx)}
-              className="w-full text-left flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50/90 transition-colors"
+              className="w-full text-left flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#EDF3FF] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div
@@ -66,7 +66,7 @@ export function TransactionList({
                   <p className="text-xs font-semibold text-[#0B1120] truncate">
                     {tx.title}
                   </p>
-                  <p className="text-[11px] text-slate-400 truncate mt-0.5 tabular-nums">
+                  <p className="text-[11px] text-slate-500 truncate mt-0.5 tabular-nums">
                     {tx.subtitle}
                   </p>
                 </div>
@@ -75,7 +75,7 @@ export function TransactionList({
               <div className="flex items-center gap-1.5 shrink-0">
                 <p
                   className={`text-xs font-bold tabular-nums ${
-                    isCredit ? "text-emerald-600" : "text-[#0B1120]"
+                    isCredit ? "text-emerald-700" : "text-[#0B1120]"
                   }`}
                 >
                   {hideBalances

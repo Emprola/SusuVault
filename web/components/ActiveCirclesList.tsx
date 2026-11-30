@@ -50,12 +50,12 @@ export function ActiveCirclesList({
               <Link
                 key={circle.id}
                 href={`/circles/${circle.id}`}
-                className="fintech-press block rounded-2xl border border-slate-200/80 bg-white text-[#0B1120] p-4 space-y-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.22)] hover:-translate-y-0.5"
+                className="fintech-press block rounded-2xl border border-[#0B4DFF]/10 bg-[#F7F9FF] text-[#0B1120] p-4 space-y-2.5 shadow-[0_12px_32px_rgba(11,77,255,0.10)] ring-1 ring-inset ring-[#0B4DFF]/5 hover:-translate-y-0.5 hover:border-[#0B4DFF]/25"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-bold truncate">{circle.name}</p>
-                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                    <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
                       {formatNaira(circle.contribution, false)}{" "}
                       {frequencyLabel(circle.frequency).toLowerCase()}
                     </p>
@@ -63,15 +63,15 @@ export function ActiveCirclesList({
                   <span
                     className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                       isRecruiting
-                        ? "border-sky-200/80 bg-sky-50 text-sky-700"
-                        : "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+                        ? "border-sky-200 bg-sky-50 text-sky-700"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-700"
                     }`}
                   >
                     {isRecruiting ? "Recruiting" : "Active"}
                   </span>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 tabular-nums">
                     <span>
                       {isRecruiting
                         ? `${circle.memberCount} of ${circle.maxMembers} members joined`
@@ -79,7 +79,7 @@ export function ActiveCirclesList({
                     </span>
                     <span className="font-semibold text-[#0B1120]">{pct}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[#DDE7FF] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-[#0B4DFF] to-[#38BDF8]"
                       style={{ width: `${pct}%` }}

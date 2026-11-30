@@ -134,14 +134,14 @@ export default function CirclesPage() {
           )}
         </section>
 
-        <section className="rounded-2xl bg-[#38BDF8] text-[#0B1120] p-4 space-y-3.5">
+        <section className="rounded-2xl border border-[#38BDF8]/20 bg-gradient-to-br from-[#111A2E] to-[#152038] text-white p-4 space-y-3.5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0B1120]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#38BDF8]/15 text-[#38BDF8]">
               <Users className="h-5 w-5" />
             </span>
             <div>
               <h3 className="text-sm font-bold">Ready to save with others?</h3>
-              <p className="text-xs text-[#0B1120]/80">
+              <p className="text-xs text-slate-300">
                 Create a new circle or join one by invitation.
               </p>
             </div>
@@ -156,7 +156,7 @@ export default function CirclesPage() {
             <button
               type="button"
               onClick={() => setModal("join")}
-              className="rounded-full bg-white py-2.5 text-xs font-semibold text-[#0B1120] hover:bg-slate-100 transition-colors"
+              className="rounded-full border border-[#38BDF8]/20 bg-[#38BDF8]/10 py-2.5 text-xs font-semibold text-[#38BDF8] hover:bg-[#38BDF8]/15 transition-colors"
             >
               Join circle
             </button>

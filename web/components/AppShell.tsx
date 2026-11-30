@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
 
       {/* Desktop sidebar rail */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-[#080E1C] border-r border-white/[0.07] px-4 py-6 justify-between z-30">
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-gradient-to-b from-[#0A1833] via-[#09152C] to-[#070D1A] border-r border-[#38BDF8]/10 px-4 py-6 justify-between z-30">
         <div className="space-y-7">
           <div className="px-2 space-y-1.5">
             <BrandLogo variant="inline" theme="dark" href="/dashboard" />

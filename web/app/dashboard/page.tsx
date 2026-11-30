@@ -84,9 +84,9 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setModal("join")}
-            className="rounded-xl bg-[#BAE6FD] text-[#0B1120] py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:bg-[#E0F2FE] transition-colors"
+            className="rounded-xl border border-[#38BDF8]/20 bg-[#111A2E] text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 hover:border-[#38BDF8]/45 hover:bg-[#152038] transition-colors"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#0B1120]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#38BDF8]/15 text-[#38BDF8]">
               <Users className="h-4 w-4" strokeWidth={2.2} />
             </span>
             <span className="text-xs font-semibold">Join a circle</span>
@@ -106,7 +106,7 @@ export default function DashboardPage() {
                 See all
               </Link>
             </div>
-            <div className="rounded-2xl bg-white text-[#0B1120] p-4 flex items-center justify-between gap-3">
+            <div className="rounded-2xl border border-[#0B4DFF]/10 bg-[#F7F9FF] text-[#0B1120] p-4 flex items-center justify-between gap-3 shadow-[0_12px_32px_rgba(11,77,255,0.08)]">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-600 truncate">
                   {upcomingCircle.name}
@@ -127,7 +127,7 @@ export default function DashboardPage() {
                       ? "bg-emerald-50 text-emerald-600"
                       : upcomingCircle.dueSoon
                         ? "bg-rose-50 text-rose-500"
-                        : "bg-slate-100 text-slate-600"
+                        : "border border-white/[0.08] bg-white/[0.06] text-slate-300"
                   }`}
                 >
                   {upcomingCircle.status === "upcoming"
@@ -139,7 +139,7 @@ export default function DashboardPage() {
                 {upcomingCircle.status === "upcoming" ? (
                   <Link
                     href={`/circles/${upcomingCircle.id}`}
-                    className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-[#0B1120] hover:bg-slate-200 transition-colors"
+                    className="rounded-xl border border-[#0B4DFF]/15 bg-[#EAF0FF] px-4 py-2 text-xs font-semibold text-[#0B4DFF] hover:bg-[#DDE7FF] transition-colors"
                   >
                     View circle
                   </Link>
@@ -175,9 +175,9 @@ export default function DashboardPage() {
             </div>
             <Link
               href={`/circles/${nextPayoutCircle.id}`}
-              className="block rounded-2xl bg-[#BAE6FD] text-[#0B1120] p-4 space-y-1 hover:bg-[#E0F2FE] transition-colors"
+              className="block rounded-2xl border border-[#0B4DFF]/10 bg-gradient-to-r from-[#EAF0FF] to-[#E5F6FF] p-4 space-y-1 text-[#0B1120] shadow-[0_12px_32px_rgba(11,77,255,0.08)] hover:border-[#0B4DFF]/30 transition-colors"
             >
-              <p className="text-xs font-semibold text-[#0B1120]/80">
+              <p className="text-xs font-semibold text-slate-600">
                 {nextPayoutCircle.name}
               </p>
               <p className="text-xl font-extrabold">
@@ -185,7 +185,7 @@ export default function DashboardPage() {
                   ? "••••••"
                   : formatNaira(nextPayoutCircle.nextPayoutAmount, false)}
               </p>
-              <p className="text-xs text-[#0B1120]/75">
+              <p className="text-xs text-slate-500">
                 Date: {nextPayoutCircle.nextPayoutDate}
               </p>
             </Link>

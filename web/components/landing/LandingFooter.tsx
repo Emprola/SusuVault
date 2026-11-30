@@ -124,13 +124,13 @@ export function LandingFooter() {
         </div>
       </section>
 
-      {/* Architectural white footer */}
-      <footer className="border-t border-slate-200/80 bg-white text-[#0B1120]">
+      {/* Architectural navy footer */}
+      <footer className="border-t border-[#38BDF8]/10 bg-[#080E1C] text-white">
         <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 py-14 md:grid-cols-12 lg:py-16">
             <div className="md:col-span-5">
-              <BrandLogo variant="inline" theme="light" href="/" />
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-500">
+              <BrandLogo variant="inline" theme="dark" href="/" />
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
                 Modernising group savings with clearer rules, shared
                 accountability and a better way to save together.
               </p>
@@ -139,7 +139,7 @@ export function LandingFooter() {
             <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
               {FOOTER_COLUMNS.map((col) => (
                 <div key={col.heading}>
-                  <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-slate-900">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-slate-200">
                     {col.heading}
                   </h3>
                   <ul className="mt-3.5 space-y-2.5">
@@ -148,14 +148,14 @@ export function LandingFooter() {
                         {item.href.startsWith("/") ? (
                           <Link
                             href={item.href}
-                            className="text-sm text-slate-500 transition-colors hover:text-[#0B4DFF]"
+                            className="text-sm text-slate-400 transition-colors hover:text-[#38BDF8]"
                           >
                             {item.label}
                           </Link>
                         ) : (
                           <a
                             href={item.href}
-                            className="text-sm text-slate-500 transition-colors hover:text-[#0B4DFF]"
+                            className="text-sm text-slate-400 transition-colors hover:text-[#38BDF8]"
                           >
                             {item.label}
                           </a>
@@ -168,7 +168,7 @@ export function LandingFooter() {
             </div>
           </div>
 
-          <div className="flex flex-col items-start justify-between gap-2 border-t border-slate-100 py-6 text-xs text-slate-400 tabular-nums sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start justify-between gap-2 border-t border-white/[0.08] py-6 text-xs text-slate-400 tabular-nums sm:flex-row sm:items-center">
             <p>© 2026 SusuVault. All rights reserved.</p>
             <p className="font-medium text-slate-500">
               Save Together. Grow Together.

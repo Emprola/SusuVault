@@ -7,7 +7,7 @@ import { LandingSyncSection } from "@/components/landing/LandingSyncSection";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white text-[#0B1120]">
+    <div className="min-h-screen bg-[#0B1120] text-white">
       <LandingNavbar />
       <main>
         <LandingHero />

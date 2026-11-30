@@ -96,7 +96,7 @@ export function DashboardHeroCard({
 
         <Link
           href="/wallet"
-          className="fintech-press inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-[#0B1120] shadow-md shadow-black/15 hover:bg-blue-50"
+          className="fintech-press inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-[#38BDF8]/15 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-black/15 hover:bg-[#38BDF8]/25"
         >
           View wallet
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

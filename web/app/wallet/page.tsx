@@ -130,7 +130,7 @@ export default function WalletPage() {
             onClick={() => setModal("add")}
             className="fintech-press rounded-2xl bg-[#0B4DFF] text-white py-3.5 px-3 flex flex-col items-center justify-center gap-1.5 ring-1 ring-inset ring-white/20 hover:bg-[#195BFF] shadow-lg shadow-[#0B4DFF]/25"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-[#0B4DFF]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#38BDF8]/15 text-[#38BDF8]">
               <Plus className="h-4 w-4" strokeWidth={2.5} />
             </span>
             <span className="text-xs font-semibold">Add money</span>
