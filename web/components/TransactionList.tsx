@@ -11,6 +11,18 @@ export function TransactionList({
   transactions,
   hideBalances,
 }: TransactionListProps) {
+  if (transactions.length === 0) {
+    return (
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center space-y-1">
+        <p className="text-xs font-semibold text-white">No transactions yet</p>
+        <p className="text-[11px] text-slate-400">
+          Fund your wallet or contribute to a circle to see live Stellar Testnet
+          activity.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-2xl bg-white text-[#0B1120] divide-y divide-slate-100 shadow-sm">
       {transactions.map((tx) => {

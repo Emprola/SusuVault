@@ -50,12 +50,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="border-t border-slate-800/80 pt-4">
-          <div className="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+          <Link
+            href="/profile"
+            className="block rounded-2xl bg-slate-900/90 border border-slate-800 p-3 hover:border-slate-700 transition-colors"
+          >
             <p className="text-sm font-semibold text-white truncate">
-              {state.user.name}
+              {state.user.name || "SusuVault Member"}
             </p>
-            <p className="text-xs text-slate-400 truncate">{state.user.email}</p>
-          </div>
+            <p className="text-xs text-slate-400 truncate">
+              {state.user.email || "Stellar Testnet"}
+            </p>
+          </Link>
         </div>
       </aside>
 

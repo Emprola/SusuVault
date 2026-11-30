@@ -13,6 +13,18 @@ interface LockedFundsListProps {
 export function LockedFundsList({ items, hideBalances }: LockedFundsListProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  if (items.length === 0) {
+    return (
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-center space-y-1">
+        <p className="text-xs font-semibold text-white">No locked funds yet</p>
+        <p className="text-[11px] text-slate-400">
+          Security deposits and early payout holdbacks will appear here once
+          active.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       {items.map((item) => {

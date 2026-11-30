@@ -16,14 +16,28 @@ export default function DashboardPage() {
   const { state, hideBalances, toggleHideBalances, contributeToCircle } =
     useSusu();
   const [modal, setModal] = useState<"create" | "join" | null>(null);
+  const [contributingId, setContributingId] = useState<string | null>(null);
 
   const activeCircles = state.circles.filter((c) => c.status !== "completed");
   const completedCircles = state.circles.filter(
     (c) => c.status === "completed"
   );
   const upcomingCircle =
-    activeCircles.find((c) => c.dueSoon) ?? activeCircles[0];
-  const nextPayoutCircle = activeCircles[0];
+    activeCircles.find((c) => c.status === "active" && c.dueSoon) ??
+    activeCircles.find((c) => c.status === "active") ??
+    activeCircles[0];
+  const nextPayoutCircle =
+    activeCircles.find((c) => c.status === "active") ?? activeCircles[0];
+
+  async function handleQuickContribute(circleId: string) {
+    if (contributingId) return;
+    setContributingId(circleId);
+    try {
+      await contributeToCircle(circleId);
+    } finally {
+      setContributingId(null);
+    }
+  }
 
   return (
     <AppShell>
@@ -35,7 +49,9 @@ export default function DashboardPage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h1 className="text-[22px] md:text-2xl font-bold tracking-tight text-white">
-                Good morning, {state.user.name}
+                {state.user.name
+                  ? `Good morning, ${state.user.name}`
+                  : "Good morning"}
               </h1>
               <p className="text-xs md:text-sm text-slate-300 mt-0.5">
                 Here&apos;s an overview of your savings activities.
@@ -91,28 +107,54 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="rounded-2xl bg-white text-[#0B1120] p-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-slate-600">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-600 truncate">
                   {upcomingCircle.name}
                 </p>
                 <p className="text-lg font-extrabold mt-0.5">
                   {formatNaira(upcomingCircle.contribution, false)}
                 </p>
                 <p className="text-[11px] text-slate-500 mt-1">
-                  Due {upcomingCircle.dueDateFull}
+                  {upcomingCircle.status === "upcoming"
+                    ? `Waiting for circle to fill (${upcomingCircle.memberCount}/${upcomingCircle.maxMembers})`
+                    : `Due ${upcomingCircle.dueDateFull}`}
                 </p>
               </div>
-              <div className="flex flex-col items-end gap-2.5">
-                <span className="rounded-md bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-500">
-                  {upcomingCircle.dueSoon ? "Due soon" : "Upcoming"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => contributeToCircle(upcomingCircle.id)}
-                  className="rounded-xl bg-[#0B4DFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0940D6] transition-colors"
+              <div className="flex flex-col items-end gap-2.5 shrink-0">
+                <span
+                  className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
+                    upcomingCircle.status === "upcoming"
+                      ? "bg-emerald-50 text-emerald-600"
+                      : upcomingCircle.dueSoon
+                        ? "bg-rose-50 text-rose-500"
+                        : "bg-slate-100 text-slate-600"
+                  }`}
                 >
-                  Contribute
-                </button>
+                  {upcomingCircle.status === "upcoming"
+                    ? "Recruiting"
+                    : upcomingCircle.dueSoon
+                      ? "Due soon"
+                      : "Upcoming"}
+                </span>
+                {upcomingCircle.status === "upcoming" ? (
+                  <Link
+                    href={`/circles/${upcomingCircle.id}`}
+                    className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-[#0B1120] hover:bg-slate-200 transition-colors"
+                  >
+                    View circle
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={contributingId === upcomingCircle.id}
+                    onClick={() => handleQuickContribute(upcomingCircle.id)}
+                    className="rounded-xl bg-[#0B4DFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0940D6] transition-colors disabled:opacity-60"
+                  >
+                    {contributingId === upcomingCircle.id
+                      ? "Confirming on Stellar..."
+                      : "Contribute"}
+                  </button>
+                )}
               </div>
             </div>
           </section>
