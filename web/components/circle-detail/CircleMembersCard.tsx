@@ -65,7 +65,7 @@ export function CircleMembersCard({
         )}
       </div>
 
-      <div className="rounded-2xl bg-white text-[#0B1120] divide-y divide-slate-100 shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-slate-200/80 bg-white text-[#0B1120] divide-y divide-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.22)] overflow-hidden">
         {visible.map((member) => {
           const isPaid = member.contributionStatus === "paid";
           const isDueSoon = member.contributionStatus === "due_soon";
@@ -75,28 +75,28 @@ export function CircleMembersCard({
               className="flex items-center justify-between gap-3 px-4 py-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E0F2FE] text-[11px] font-bold text-[#0B4DFF]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-[11px] font-bold text-[#0B4DFF]">
                   {getInitials(member.memberName)}
                 </span>
                 <div className="min-w-0">
                   <p className="text-sm font-bold truncate">
                     {member.memberName}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-slate-500 tabular-nums">
                     Payout position: {formatOrdinal(member.slot)}
                   </p>
                 </div>
               </div>
 
               <span
-                className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold shrink-0 ${
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shrink-0 ${
                   isRecruiting
-                    ? "bg-emerald-50 text-emerald-700"
+                    ? "border-sky-200/80 bg-sky-50 text-sky-700"
                     : isPaid
-                      ? "bg-emerald-50 text-emerald-600"
+                      ? "border-emerald-200/80 bg-emerald-50 text-emerald-700"
                       : isDueSoon
-                        ? "bg-rose-50 text-rose-500"
-                        : "bg-slate-100 text-slate-600"
+                        ? "border-rose-200/80 bg-rose-50 text-rose-600"
+                        : "border-slate-200 bg-slate-50 text-slate-600"
                 }`}
               >
                 {isRecruiting
@@ -124,7 +124,7 @@ export function CircleMembersCard({
             <button
               type="button"
               onClick={onCopyInvite}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#E0F2FE] px-3.5 py-1.5 text-[11px] font-bold text-[#0B4DFF] hover:bg-[#BAE6FD] transition-colors shrink-0"
+              className="fintech-press inline-flex items-center justify-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[#0B4DFF] hover:bg-blue-100/80 shrink-0"
             >
               <Copy className="h-3 w-3" />
               Copy invite ({inviteCode})

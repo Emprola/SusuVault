@@ -2,7 +2,17 @@ import Link from "next/link";
 import { formatNaira, frequencyLabel } from "@/lib/format";
 import type { SavingsCircle } from "@/lib/types";
 
-export function ActiveCirclesList({ circles }: { circles: SavingsCircle[] }) {
+interface ActiveCirclesListProps {
+  circles: SavingsCircle[];
+  totalCircles?: number;
+}
+
+export function ActiveCirclesList({
+  circles,
+  totalCircles = circles.length,
+}: ActiveCirclesListProps) {
+  const hasCompletedPast = totalCircles > 0 && circles.length === 0;
+
   return (
     <section className="space-y-2.5">
       <div className="flex items-center justify-between">
@@ -16,13 +26,16 @@ export function ActiveCirclesList({ circles }: { circles: SavingsCircle[] }) {
       </div>
 
       {circles.length === 0 ? (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center space-y-2">
+        <div className="rounded-2xl border border-white/[0.08] bg-[#111A2E]/90 p-6 text-center space-y-2 ring-1 ring-inset ring-white/[0.04]">
           <p className="text-sm font-semibold text-white">
-            No savings circles yet
+            {hasCompletedPast
+              ? "No active circles right now"
+              : "No savings circles yet"}
           </p>
           <p className="text-xs text-slate-400">
-            Create your first savings circle or join one with an invitation
-            code.
+            {hasCompletedPast
+              ? "You've completed a circle! Start a new savings circle or join one with an invitation code."
+              : "Create your first savings circle or join one with an invitation code."}
           </p>
         </div>
       ) : (
@@ -37,22 +50,28 @@ export function ActiveCirclesList({ circles }: { circles: SavingsCircle[] }) {
               <Link
                 key={circle.id}
                 href={`/circles/${circle.id}`}
-                className="block rounded-2xl bg-white text-[#0B1120] p-4 space-y-2.5 hover:shadow-md transition-shadow"
+                className="fintech-press block rounded-2xl border border-slate-200/80 bg-white text-[#0B1120] p-4 space-y-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.22)] hover:-translate-y-0.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-bold truncate">{circle.name}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                       {formatNaira(circle.contribution, false)}{" "}
                       {frequencyLabel(circle.frequency).toLowerCase()}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-600">
+                  <span
+                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                      isRecruiting
+                        ? "border-sky-200/80 bg-sky-50 text-sky-700"
+                        : "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+                    }`}
+                  >
                     {isRecruiting ? "Recruiting" : "Active"}
                   </span>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
                     <span>
                       {isRecruiting
                         ? `${circle.memberCount} of ${circle.maxMembers} members joined`
@@ -60,9 +79,9 @@ export function ActiveCirclesList({ circles }: { circles: SavingsCircle[] }) {
                     </span>
                     <span className="font-semibold text-[#0B1120]">{pct}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#38BDF8]"
+                      className="h-full rounded-full bg-gradient-to-r from-[#0B4DFF] to-[#38BDF8]"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

@@ -17,7 +17,12 @@ export function PayoutSecurityCard({
       id="section-security"
       className="rounded-2xl bg-[#BAE6FD] text-[#0B1120] p-4 space-y-4"
     >
-      <h2 className="text-[15px] font-bold">Payout and security rules</h2>
+      <div className="space-y-0.5">
+        <h2 className="text-[15px] font-bold">Payout and security rules</h2>
+        <p className="text-[11px] font-medium text-[#0B1120]/70">
+          Enforced by Buildathon v1 smart contract
+        </p>
+      </div>
 
       <PayoutOrderSelect
         value={form.payoutOrder}
@@ -25,8 +30,15 @@ export function PayoutSecurityCard({
       />
 
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium">Security deposit</span>
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-xs font-medium">Security deposit</span>
+            {!form.securityDepositEnabled && (
+              <span className="ml-1.5 text-[10px] font-semibold text-[#0B1120]/65">
+                Off (Not required in v1)
+              </span>
+            )}
+          </div>
           <button
             type="button"
             role="switch"
@@ -37,7 +49,7 @@ export function PayoutSecurityCard({
                 securityDepositEnabled: !form.securityDepositEnabled,
               })
             }
-            className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors ${
+            className={`relative inline-flex h-5 w-10 shrink-0 items-center rounded-full transition-colors ${
               form.securityDepositEnabled ? "bg-[#38BDF8]" : "bg-slate-300"
             }`}
           >
@@ -65,21 +77,36 @@ export function PayoutSecurityCard({
             onChange={(e) =>
               onChange({ securityDepositAmount: e.target.value })
             }
+            placeholder="0"
             className="w-full bg-transparent text-xs font-semibold focus:outline-none disabled:cursor-not-allowed"
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium">Early payout holdback (%)</span>
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-xs font-medium">Early payout holdback (%)</span>
+            {!form.holdbackEnabled && (
+              <span className="ml-1.5 text-[10px] font-semibold text-[#0B1120]/65">
+                Off (0% in v1)
+              </span>
+            )}
+          </div>
           <button
             type="button"
             role="switch"
             aria-checked={form.holdbackEnabled}
             aria-label="Toggle early payout holdback"
-            onClick={() => onChange({ holdbackEnabled: !form.holdbackEnabled })}
-            className={`relative inline-flex h-5 w-10 items-center rounded-full transition-colors ${
+            onClick={() =>
+              onChange({
+                holdbackEnabled: !form.holdbackEnabled,
+                holdbackPercent: !form.holdbackEnabled
+                  ? form.holdbackPercent || 10
+                  : 0,
+              })
+            }
+            className={`relative inline-flex h-5 w-10 shrink-0 items-center rounded-full transition-colors ${
               form.holdbackEnabled ? "bg-[#38BDF8]" : "bg-slate-300"
             }`}
           >
@@ -99,13 +126,14 @@ export function PayoutSecurityCard({
           }
           className="w-full rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-[#0B1120] disabled:bg-slate-200/80 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#0B4DFF]"
         >
+          <option value={0}>0% (Not required in v1)</option>
           <option value={10}>10 percent</option>
           <option value={20}>20 percent</option>
           <option value={30}>30 percent</option>
         </select>
         <p className="text-[10px] text-[#0B1120]/70">
-          Buildathon v1 Soroban contract defaults holdback to 0% so recipients
-          receive the full pot.
+          Enforced by Buildathon v1 smart contract: holdback defaults to 0% so
+          recipients receive the full pot.
         </p>
       </div>
 
@@ -121,6 +149,7 @@ export function PayoutSecurityCard({
             onChange={(e) => onChange({ latePolicyDuration: e.target.value })}
             className="flex-1 bg-transparent font-bold text-[#0B1120] focus:outline-none"
           >
+            <option value="24 hours">24 hours</option>
             <option value="3 days">3 days</option>
             <option value="1 week">1 week</option>
             <option value="2 weeks">2 weeks</option>

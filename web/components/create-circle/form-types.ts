@@ -28,7 +28,7 @@ export const DEFAULT_CREATE_FORM: CreateCircleFormState = {
   members: 5,
   frequency: "monthly",
   customDurationSeconds: "300",
-  payoutOrder: "negotiation",
+  payoutOrder: "fixed",
   startDate: nextWeek,
   joinDeadline: tomorrow,
   firstContributionDate: nextWeek,
@@ -62,7 +62,7 @@ export function validateCreateForm(form: CreateCircleFormState): string | null {
   if (!form.name.trim()) {
     return "Enter a circle name.";
   }
-  const amount = Number(form.contribution);
+  const amount = Number(form.contribution.replace(/,/g, ""));
   if (!Number.isFinite(amount) || amount < 500) {
     return "Contribution must be at least ₦500.";
   }

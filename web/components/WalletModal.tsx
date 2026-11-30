@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, CheckCircle2, Copy, X } from "lucide-react";
+import { X } from "lucide-react";
 import { formatNaira } from "@/lib/format";
 import { useSusu } from "@/lib/susuvaultStore";
 import type { WithdrawalReceipt } from "@/lib/types";
+import {
+  WithdrawalBankFields,
+  WithdrawalReceiptModal,
+} from "./WithdrawalReceiptModal";
 
 interface WalletModalProps {
   mode: "add" | "withdraw" | null;
@@ -12,20 +16,6 @@ interface WalletModalProps {
 }
 
 const PRESETS = [5000, 10000, 25000, 50000];
-
-const NIGERIAN_BANKS = [
-  "GTBank",
-  "Access Bank",
-  "Zenith Bank",
-  "First Bank",
-  "UBA",
-  "Kuda Microfinance Bank",
-  "OPay",
-  "PalmPay",
-  "Moniepoint MFB",
-  "Fidelity Bank",
-  "Stanbic IBTC",
-];
 
 export function WalletModal({ mode, onClose }: WalletModalProps) {
   const { state, addMoney, withdrawMoney, showToast } = useSusu();
@@ -93,95 +83,27 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
 
   if (receipt) {
     return (
-      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-4">
-        <div className="w-full max-w-md rounded-3xl bg-white text-[#0B1120] p-6 shadow-2xl space-y-5">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                <CheckCircle2 className="h-6 w-6" />
-              </span>
-              <div>
-                <h2 className="text-lg font-bold">Transfer Receipt</h2>
-                <p className="text-xs text-emerald-600 font-semibold">
-                  Completed · NIBSS Instant Payment
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleClose}
-              aria-label="Close receipt"
-              className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#0B1120]"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-center space-y-1">
-            <p className="text-xs text-slate-500">Amount Sent</p>
-            <p className="text-3xl font-extrabold tracking-tight text-[#0B1120]">
-              {formatNaira(receipt.amountNgn)}
-            </p>
-            <p className="text-[11px] text-slate-500">{receipt.timestamp}</p>
-          </div>
-
-          <div className="space-y-2.5 text-xs border-t border-b border-slate-100 py-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500">Recipient</span>
-              <span className="font-semibold text-right">
-                {receipt.accountName}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500">Bank</span>
-              <span className="font-semibold">{receipt.bankName}</span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500">Account Number</span>
-              <span className="font-mono font-semibold">
-                {receipt.accountNumber}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500">NIP Reference</span>
-              <span className="font-mono font-semibold">
-                {receipt.reference}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500">Stellar Settlement</span>
-              <button
-                type="button"
-                onClick={() => copyHash(receipt.txHash)}
-                className="inline-flex items-center gap-1 font-mono font-semibold text-[#0B4DFF] hover:underline"
-              >
-                {receipt.txHash.slice(0, 10)}...
-                <Copy className="h-3 w-3" />
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleClose}
-            className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors"
-          >
-            Done
-          </button>
-        </div>
-      </div>
+      <WithdrawalReceiptModal
+        receipt={receipt}
+        onCopyHash={copyHash}
+        onClose={handleClose}
+      />
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white text-[#0B1120] p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+    >
+      <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white text-[#0B1120] p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold">
+            <h2 className="text-lg font-bold tracking-[-0.02em]">
               {isWithdraw ? "Withdraw to bank account" : "Add money to wallet"}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
               Available balance: {formatNaira(state.walletBalance)}
             </p>
           </div>
@@ -198,64 +120,15 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {isWithdraw && (
-            <>
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">
-                  Destination bank
-                </label>
-                <div className="relative">
-                  <Building2 className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                  <select
-                    value={bankName}
-                    onChange={(e) => setBankName(e.target.value)}
-                    disabled={submitting}
-                    className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#0B4DFF] disabled:opacity-60"
-                  >
-                    {NIGERIAN_BANKS.map((bank) => (
-                      <option key={bank} value={bank}>
-                        {bank}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">
-                  10-digit account number (NUBAN)
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="0123456789"
-                  value={accountNumber}
-                  onChange={(e) =>
-                    setAccountNumber(
-                      e.target.value.replace(/\D/g, "").slice(0, 10)
-                    )
-                  }
-                  disabled={submitting}
-                  required
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold tracking-wider focus:outline-none focus:border-[#0B4DFF] disabled:opacity-60"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">
-                  Account holder name
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Ahmed Prosper Ibrahim"
-                  value={accountName}
-                  onChange={(e) => setAccountName(e.target.value)}
-                  disabled={submitting}
-                  required
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#0B4DFF] disabled:opacity-60"
-                />
-              </div>
-            </>
+            <WithdrawalBankFields
+              bankName={bankName}
+              accountNumber={accountNumber}
+              accountName={accountName}
+              disabled={submitting}
+              onChangeBank={setBankName}
+              onChangeAccountNumber={setAccountNumber}
+              onChangeAccountName={setAccountName}
+            />
           )}
 
           <div className="space-y-1.5">
@@ -268,7 +141,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
                   type="button"
                   disabled={submitting}
                   onClick={() => setAmount(String(state.walletBalance))}
-                  className="text-[11px] font-semibold text-[#0B4DFF] hover:underline"
+                  className="text-[11px] font-semibold text-[#0B4DFF] hover:underline tabular-nums"
                 >
                   Withdraw max ({formatNaira(state.walletBalance, false)})
                 </button>
@@ -283,7 +156,7 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
               onChange={(e) => setAmount(e.target.value)}
               disabled={submitting}
               required
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-base font-semibold focus:outline-none focus:border-[#0B4DFF] disabled:opacity-60"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 text-base font-bold tabular-nums focus:bg-white focus:border-[#0B4DFF] focus:outline-none disabled:opacity-60"
             />
           </div>
 
@@ -292,13 +165,11 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
               <button
                 key={preset}
                 type="button"
-                disabled={
-                  submitting || (isWithdraw && preset > state.walletBalance)
-                }
+                disabled={submitting || (isWithdraw && preset > state.walletBalance)}
                 onClick={() => setAmount(String(preset))}
-                className={`rounded-xl py-2 text-xs font-semibold border transition-colors disabled:opacity-40 ${
+                className={`fintech-press rounded-xl py-2 text-xs font-semibold border tabular-nums disabled:opacity-40 ${
                   Number(amount) === preset
-                    ? "bg-[#E0F2FE] border-[#38BDF8] text-[#0B1120]"
+                    ? "bg-blue-50 border-[#0B4DFF]/40 text-[#0B4DFF]"
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
               >
@@ -307,12 +178,12 @@ export function WalletModal({ mode, onClose }: WalletModalProps) {
             ))}
           </div>
 
-          {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+          {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
 
           <button
             type="submit"
             disabled={submitting || (isWithdraw && state.walletBalance < 500)}
-            className="w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#0940D6] transition-colors disabled:opacity-60"
+            className="fintech-press w-full rounded-full bg-[#0B4DFF] py-3 text-sm font-semibold text-white hover:bg-[#195BFF] disabled:opacity-60"
           >
             {submitting
               ? isWithdraw

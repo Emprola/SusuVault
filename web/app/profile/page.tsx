@@ -92,42 +92,46 @@ export default function ProfilePage() {
 
         {/* Centred avatar + identity */}
         <section className="flex flex-col items-center text-center space-y-2.5 pt-1">
-          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#E0F2FE] text-3xl font-extrabold text-[#0B4DFF] shadow-lg shadow-sky-500/10">
+          <div className="flex h-24 w-24 items-center justify-center rounded-full border border-[#38BDF8]/30 bg-gradient-to-br from-[#E0F2FE] to-[#BAE6FD] font-display text-3xl font-extrabold text-[#0B4DFF] shadow-lg shadow-sky-500/15">
             {getInitials(displayName)}
           </div>
           <div className="space-y-0.5">
-            <h2 className="text-lg font-bold text-white">{displayName}</h2>
+            <h2 className="text-lg font-bold tracking-[-0.02em] text-white">
+              {displayName}
+            </h2>
             {state.user.email && (
-              <p className="text-xs text-slate-300">{state.user.email}</p>
+              <p className="text-xs text-slate-400">{state.user.email}</p>
             )}
           </div>
-          <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+          <span className="inline-flex items-center rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-300">
             Verified account
           </span>
         </section>
 
         {/* Good standing card */}
-        <section className="rounded-2xl bg-[#BAE6FD] p-4 sm:p-5 text-[#0B1120] space-y-2">
+        <section className="rounded-2xl border border-white/10 bg-[#111A2E]/90 p-4 sm:p-5 text-white ring-1 ring-inset ring-white/[0.05] space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base font-extrabold">Good standing</h3>
-              <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-[#0B4DFF]">
+              <h3 className="text-base font-bold tracking-[-0.02em]">
+                Good standing
+              </h3>
+              <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#38BDF8] tabular-nums">
                 {avgReliability}% score
               </span>
             </div>
             <ShieldCheck
-              className="h-5 w-5 shrink-0 text-[#0B4DFF]"
+              className="h-5 w-5 shrink-0 text-[#38BDF8]"
               aria-hidden="true"
             />
           </div>
-          <p className="text-xs leading-relaxed text-[#0B1120]/80">
+          <p className="text-xs leading-relaxed text-slate-300">
             Your savings activity and completed commitments contribute to your
             reliability record.
           </p>
           <button
             type="button"
             onClick={() => setActiveSheet("contract")}
-            className="inline-flex items-center gap-0.5 pt-0.5 text-xs font-bold text-[#0B4DFF] hover:underline"
+            className="inline-flex items-center gap-0.5 pt-0.5 text-xs font-bold text-[#38BDF8] hover:underline"
           >
             View contract activity
             <ChevronRight className="h-3.5 w-3.5" />
@@ -135,7 +139,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Grouped settings card */}
-        <section className="rounded-2xl bg-white text-[#0B1120] divide-y divide-slate-100 shadow-sm overflow-hidden">
+        <section className="rounded-2xl border border-slate-200/80 bg-white text-[#0B1120] divide-y divide-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.22)] overflow-hidden">
           {SETTINGS_ROWS.map(({ key, title, subtitle, icon: Icon }) => (
             <button
               key={key}

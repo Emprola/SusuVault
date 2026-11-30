@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { AlertCircle, ChevronLeft } from "lucide-react";
 import {
   JoinCircleSummarySection,
   JoinSafetyCards,
@@ -14,6 +14,9 @@ import { PayoutSlotDropdown } from "@/components/join/PayoutSlotDropdown";
 import { useSusu } from "@/lib/susuvaultStore";
 import type { SavingsCircle } from "@/lib/types";
 
+const ALREADY_JOINED_MSG =
+  "You're already in this circle — you can't join using your own invite code. Share it with others to invite them.";
+
 function JoinInviteContent() {
   const params = useParams<{ code: string }>();
   const router = useRouter();
@@ -21,7 +24,9 @@ function JoinInviteContent() {
 
   const rawCode = decodeURIComponent(params.code ?? "").trim().toUpperCase();
   const existing = state.circles.find(
-    (c) => c.inviteCode.toUpperCase() === rawCode
+    (c) =>
+      c.inviteCode.toUpperCase() === rawCode &&
+      (c.schedule.length === 0 || c.schedule.some((m) => m.isCurrentUser))
   );
 
   const maxMembers = existing?.maxMembers ?? 6;
@@ -40,12 +45,7 @@ function JoinInviteContent() {
   const [showContractModal, setShowContractModal] = useState(false);
 
   async function handleJoin() {
-    if (joining) return;
-    if (existing) {
-      router.push(`/circles/${existing.id}`);
-      return;
-    }
-    if (!agreed) return;
+    if (joining || existing || !agreed) return;
     setError(null);
     setJoining(true);
 
@@ -88,6 +88,19 @@ function JoinInviteContent() {
           </div>
         </header>
 
+        {existing && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-amber-400/40 bg-amber-400/15 p-4 flex items-start gap-3 text-xs text-amber-100"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
+              aria-hidden="true"
+            />
+            <p className="leading-relaxed font-medium">{ALREADY_JOINED_MSG}</p>
+          </div>
+        )}
+
         <JoinCircleSummarySection
           name={existing?.name ?? `Savings Circle (${rawCode || "INVITE"})`}
           description={
@@ -108,51 +121,58 @@ function JoinInviteContent() {
           onOpenContract={() => setShowContractModal(true)}
         />
 
-        <PayoutSlotDropdown
-          maxMembers={maxMembers}
-          takenSlots={takenSlots}
-          selectedSlot={selectedSlot}
-          onSelect={setSelectedSlot}
-        />
+        {!existing && (
+          <PayoutSlotDropdown
+            maxMembers={maxMembers}
+            takenSlots={takenSlots}
+            selectedSlot={selectedSlot}
+            onSelect={setSelectedSlot}
+          />
+        )}
 
         <JoinSafetyCards onOpenContract={() => setShowContractModal(true)} />
 
-        {!existing && (
-          <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-500 accent-[#0B4DFF]"
-            />
-            <span className="leading-relaxed">
-              I agree to make the required contributions throughout the
-              circle&apos;s agreed duration, subject to its published rules.
-            </span>
-          </label>
-        )}
-
-        {error && (
-          <p
-            role="alert"
-            className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-300"
+        {existing ? (
+          <Link
+            href={`/circles/${existing.id}`}
+            className="block w-full rounded-full bg-[#0B4DFF] py-3.5 text-center text-[15px] font-semibold text-white shadow-lg shadow-[#0B4DFF]/25 transition-colors hover:bg-[#0940D6]"
           >
-            {error}
-          </p>
-        )}
+            Go to circle details
+          </Link>
+        ) : (
+          <>
+            <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-500 accent-[#0B4DFF]"
+              />
+              <span className="leading-relaxed">
+                I agree to make the required contributions throughout the
+                circle&apos;s agreed duration, subject to its published rules.
+              </span>
+            </label>
 
-        <button
-          type="button"
-          onClick={handleJoin}
-          disabled={joining || (!existing && !agreed)}
-          className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-[#0B4DFF]/25 transition-colors hover:bg-[#0940D6] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {existing
-            ? "Open circle details"
-            : joining
-              ? "Joining on Stellar..."
-              : "Join circle"}
-        </button>
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-medium text-rose-300"
+              >
+                {error}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={handleJoin}
+              disabled={joining || !agreed}
+              className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-[#0B4DFF]/25 transition-colors hover:bg-[#0940D6] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {joining ? "Joining on Stellar..." : "Join circle"}
+            </button>
+          </>
+        )}
       </div>
 
       <JoinSuccessModal circle={joinedCircle} />
