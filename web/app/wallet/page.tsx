@@ -50,7 +50,7 @@ export default function WalletPage() {
                 {hideBalances ? "••••••••" : formatNaira(state.walletBalance)}
               </p>
               <p className="text-[11px] text-[#0B1120]/75 mt-0.5">
-                Funds currently available to use
+                Funds currently available to use or withdraw
               </p>
             </div>
             <button

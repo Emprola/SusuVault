@@ -147,6 +147,7 @@ export async function fetchWalletOverview(userId: string) {
     topups,
     contributions,
     payouts,
+    withdrawals,
     onChainTokenStroops,
     recentTransactions,
   ] = await Promise.all([
@@ -160,6 +161,10 @@ export async function fetchWalletOverview(userId: string) {
     }),
     prisma.transaction.aggregate({
       where: { userId, type: "PAYOUT", status: "CONFIRMED" },
+      _sum: { amountNgn: true, tokenAmountStroops: true },
+    }),
+    prisma.transaction.aggregate({
+      where: { userId, type: "WITHDRAWAL", status: "CONFIRMED" },
       _sum: { amountNgn: true, tokenAmountStroops: true },
     }),
     fetchUserOnChainTokenBalance(wallet.publicKey),
@@ -183,9 +188,10 @@ export async function fetchWalletOverview(userId: string) {
   const totalTopupNgn = topups._sum.amountNgn ?? 0;
   const totalContributedNgn = contributions._sum.amountNgn ?? 0;
   const totalPayoutNgn = payouts._sum.amountNgn ?? 0;
+  const totalWithdrawnNgn = withdrawals._sum.amountNgn ?? 0;
   const availableNgn = Math.max(
     0,
-    totalTopupNgn + totalPayoutNgn - totalContributedNgn
+    totalTopupNgn + totalPayoutNgn - totalContributedNgn - totalWithdrawnNgn
   );
 
   return {
@@ -198,6 +204,7 @@ export async function fetchWalletOverview(userId: string) {
     availableNgn,
     totalContributedNgn,
     totalPayoutNgn,
+    totalWithdrawnNgn,
     demoNgnRate,
     recentTransactions: recentTransactions.map((tx) => ({
       ...tx,

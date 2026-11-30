@@ -33,9 +33,22 @@ export interface LiveWalletMeta {
   demoNgnRate: number;
 }
 
+export interface WithdrawInput {
+  amountNgn: number;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}
+
 interface BackendTransaction {
   id: string;
-  type: "TOPUP" | "CONTRIBUTION" | "PAYOUT" | "REFUND" | "DEBT_SETTLEMENT";
+  type:
+    | "TOPUP"
+    | "CONTRIBUTION"
+    | "PAYOUT"
+    | "WITHDRAWAL"
+    | "REFUND"
+    | "DEBT_SETTLEMENT";
   amountNgn: number;
   tokenAmountStroops: string;
   txHash: string | null;
@@ -58,6 +71,7 @@ interface SusuContextValue {
   createCircle: (input: CreateCircleInput) => Promise<ActionResult>;
   joinCircle: (inviteCode: string) => Promise<ActionResult>;
   addMoney: (amount: number) => Promise<ActionResult>;
+  withdrawMoney: (input: WithdrawInput) => Promise<ActionResult>;
 }
 
 const SusuContext = createContext<SusuContextValue | null>(null);
@@ -67,6 +81,7 @@ function mapBackendTransaction(tx: BackendTransaction): WalletTransaction {
     TOPUP: "Wallet funding",
     CONTRIBUTION: "Circle contribution",
     PAYOUT: "Circle payout",
+    WITHDRAWAL: "Bank withdrawal",
     REFUND: "Security deposit refund",
     DEBT_SETTLEMENT: "Debt settlement",
   };
@@ -79,12 +94,21 @@ function mapBackendTransaction(tx: BackendTransaction): WalletTransaction {
     PAYOUT: "credit",
     REFUND: "credit",
     CONTRIBUTION: "debit",
+    WITHDRAWAL: "debit",
     DEBT_SETTLEMENT: "debit",
   };
 
   const formattedDate = new Date(tx.createdAt).toLocaleDateString("en-NG", {
     month: "short",
     day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const fullTimestamp = new Date(tx.createdAt).toLocaleString("en-NG", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -96,6 +120,10 @@ function mapBackendTransaction(tx: BackendTransaction): WalletTransaction {
     amount: tx.amountNgn,
     direction: directionMap[tx.type] ?? "credit",
     txHash: tx.txHash ?? "pending",
+    type: tx.type,
+    status: tx.status,
+    note: tx.note,
+    timestamp: fullTimestamp,
   };
 }
 
@@ -429,6 +457,113 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const withdrawMoney = useCallback(
+    async (input: WithdrawInput): Promise<ActionResult> => {
+      if (!Number.isFinite(input.amountNgn) || input.amountNgn < 500) {
+        return { ok: false, message: "Minimum withdrawal is ₦500." };
+      }
+      if (!input.bankName.trim()) {
+        return { ok: false, message: "Select your bank." };
+      }
+      if (!/^\d{10}$/.test(input.accountNumber.trim())) {
+        return {
+          ok: false,
+          message: "Enter a valid 10-digit account number.",
+        };
+      }
+      if (!input.accountName.trim()) {
+        return { ok: false, message: "Enter the account holder name." };
+      }
+
+      try {
+        const res = await fetch("/api/wallet/withdraw", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amountNgn: Math.round(input.amountNgn),
+            bankName: input.bankName.trim(),
+            accountNumber: input.accountNumber.trim(),
+            accountName: input.accountName.trim(),
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          return {
+            ok: false,
+            message: data.error ?? "Unable to complete bank withdrawal.",
+          };
+        }
+
+        const w = data.wallet;
+        if (w) {
+          setWalletMeta({
+            publicKey: w.publicKey,
+            network: w.network,
+            activated: w.activated,
+            xlmBalance: w.xlmBalance,
+            susuTokenStroops: w.susuTokenStroops ?? "0",
+            demoNgnRate: w.demoNgnRate ?? 1500,
+          });
+
+          const curr = getClientSnapshot();
+          const mappedTx: WalletTransaction[] = Array.isArray(
+            w.recentTransactions
+          )
+            ? w.recentTransactions.map(mapBackendTransaction)
+            : curr.transactions;
+
+          commitState({
+            ...curr,
+            walletBalance:
+              w.availableNgn ?? Math.max(0, curr.walletBalance - input.amountNgn),
+            transactions: mappedTx,
+          });
+        }
+
+        const txHash = data.transaction?.txHash ?? "confirmed";
+        const shortHash =
+          txHash !== "confirmed" ? `${txHash.slice(0, 8)}...` : "confirmed";
+        const formattedTimestamp = new Date(
+          data.transaction?.createdAt ?? Date.now()
+        ).toLocaleString("en-NG", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        showToast(
+          `Sent ₦${input.amountNgn.toLocaleString("en-NG")} to ${input.bankName} (${shortHash})`
+        );
+
+        return {
+          ok: true,
+          message: "Bank withdrawal completed.",
+          receipt: {
+            id: data.transaction?.id ?? crypto.randomUUID(),
+            amountNgn: Math.round(input.amountNgn),
+            bankName: input.bankName.trim(),
+            accountNumber: input.accountNumber.trim(),
+            accountName: input.accountName.trim(),
+            txHash,
+            reference: `NIP-${Date.now().toString().slice(-10)}`,
+            timestamp: formattedTimestamp,
+          },
+        };
+      } catch (error) {
+        console.error("Withdrawal request failed:", error);
+        return {
+          ok: false,
+          message: "Network error while processing withdrawal. Please try again.",
+        };
+      }
+    },
+    [showToast]
+  );
+
   const value = useMemo<SusuContextValue>(
     () => ({
       state,
@@ -444,6 +579,7 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
       createCircle,
       joinCircle,
       addMoney,
+      withdrawMoney,
     }),
     [
       state,
@@ -459,6 +595,7 @@ export function SusuProvider({ children }: { children: React.ReactNode }) {
       createCircle,
       joinCircle,
       addMoney,
+      withdrawMoney,
     ]
   );
 
