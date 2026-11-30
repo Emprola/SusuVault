@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AuthFields } from "./AuthFields";
+import { AuthShowcasePanel } from "./AuthShowcasePanel";
 import { BrandLogo } from "./BrandLogo";
 import { useSusu } from "@/lib/susuvaultStore";
 
@@ -118,59 +119,63 @@ function AuthFormInner({ mode }: AuthFormProps) {
   }
 
   return (
-    <main className="min-h-screen bg-[#0B1120] text-white flex items-center justify-center px-6 py-8">
-      <div className="w-full max-w-[400px] md:max-w-[430px] space-y-6">
-        <BrandLogo variant="inline" href="/" />
+    <main className="min-h-screen bg-[#0B1120] text-white grid grid-cols-1 lg:grid-cols-2">
+      <AuthShowcasePanel />
 
-        <div className="space-y-1.5">
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            {isSignup ? "Create your account" : "Welcome back"}
-          </h1>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            {isSignup
-              ? "Join SusuVault and start saving together with your community."
-              : "Log in to track your savings circles and upcoming payouts."}
-          </p>
-        </div>
+      <div className="flex items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-[430px] rounded-3xl border border-white/[0.08] bg-[#111A2E]/90 p-6 sm:p-8 ring-1 ring-inset ring-white/[0.05] shadow-2xl space-y-6">
+          <div className="lg:hidden">
+            <BrandLogo variant="inline" theme="dark" href="/" />
+          </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <AuthFields
-            isSignup={isSignup}
-            fullName={fullName}
-            email={email}
-            countryCode={countryCode}
-            phone={phone}
-            password={password}
-            showPassword={showPassword}
-            acceptedTerms={acceptedTerms}
-            onChangeFullName={setFullName}
-            onChangeEmail={setEmail}
-            onChangeCountryCode={setCountryCode}
-            onChangePhone={setPhone}
-            onChangePassword={setPassword}
-            onTogglePassword={() => setShowPassword((prev) => !prev)}
-            onChangeTerms={setAcceptedTerms}
-          />
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-bold tracking-[-0.025em] text-white">
+              {isSignup ? "Create your account" : "Welcome back"}
+            </h1>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              {isSignup
+                ? "Join SusuVault and start saving together with your community."
+                : "Log in to track your savings circles and upcoming payouts."}
+            </p>
+          </div>
 
-          {error && <p className="text-xs font-medium text-rose-400">{error}</p>}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <AuthFields
+              isSignup={isSignup}
+              fullName={fullName}
+              email={email}
+              countryCode={countryCode}
+              phone={phone}
+              password={password}
+              showPassword={showPassword}
+              acceptedTerms={acceptedTerms}
+              onChangeFullName={setFullName}
+              onChangeEmail={setEmail}
+              onChangeCountryCode={setCountryCode}
+              onChangePhone={setPhone}
+              onChangePassword={setPassword}
+              onTogglePassword={() => setShowPassword((prev) => !prev)}
+              onChangeTerms={setAcceptedTerms}
+            />
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white hover:bg-[#0940D6] disabled:opacity-60 transition-colors shadow-lg shadow-[#0B4DFF]/25 mt-2"
-          >
-            {submitting
-              ? isSignup
-                ? "Creating account..."
-                : "Logging in..."
-              : isSignup
-                ? "Create account"
-                : "Log in"}
-          </button>
-        </form>
+            {error && <p className="text-xs font-medium text-rose-400">{error}</p>}
 
-        <div className="space-y-3 text-center text-xs text-slate-300">
-          <p>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="fintech-press w-full rounded-full bg-[#0B4DFF] py-3.5 text-[15px] font-semibold text-white ring-1 ring-inset ring-white/20 hover:bg-[#195BFF] disabled:opacity-60 shadow-lg shadow-[#0B4DFF]/25 mt-2"
+            >
+              {submitting
+                ? isSignup
+                  ? "Creating account..."
+                  : "Logging in..."
+                : isSignup
+                  ? "Create account"
+                  : "Log in"}
+            </button>
+          </form>
+
+          <p className="text-center text-xs text-slate-400">
             {isSignup ? "Already have an account? " : "Don't have an account? "}
             <Link
               href={isSignup ? "/login" : "/signup"}

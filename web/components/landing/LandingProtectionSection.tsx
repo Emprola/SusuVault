@@ -1,25 +1,31 @@
-import { Info, ShieldCheck, Wallet } from "lucide-react";
+import { Check, Info, ShieldCheck, Wallet } from "lucide-react";
 
 export function LandingProtectionSection() {
   return (
     <section
       id="protection"
-      className="scroll-mt-20 border-y border-slate-100 bg-[#F8FAFC] py-20 lg:py-28"
+      className="relative scroll-mt-16 overflow-hidden bg-[#0B1120] py-20 text-white lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+      <div aria-hidden="true" className="bg-vault-grid pointer-events-none absolute inset-0" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(11,77,255,0.16),transparent_70%)]"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
         {/* Centered header */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0B4DFF]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#38BDF8]">
             PROTECTION BY DESIGN
           </p>
 
-          <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.025em] text-[#0B1120] sm:text-4xl lg:text-[44px] lg:leading-[1.1]">
+          <h2 className="mt-4 text-3xl font-extrabold tracking-[-0.03em] text-white sm:text-4xl lg:text-[44px] lg:leading-[1.08]">
             Built-in protection.
             <br />
-            <span className="text-[#0B4DFF]">Greater peace of mind.</span>
+            <span className="text-[#38BDF8]">Greater peace of mind.</span>
           </h2>
 
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-600 sm:text-lg">
+          <p className="mt-4 text-[15px] leading-relaxed text-slate-400 sm:text-lg">
             Every savings circle operates with agreed rules and financial
             safeguards designed to help members fulfil their commitments.
           </p>
@@ -27,18 +33,19 @@ export function LandingProtectionSection() {
 
         {/* 2-column side-by-side equal-height protection cards */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-16 lg:gap-8">
-          {/* Card 1: Security Deposit (Crisp White) */}
-          <article className="flex flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm shadow-slate-900/[0.04] sm:p-9">
+          {/* Card 1: Security Deposit (Elevated Porcelain White) */}
+          <article className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-7 text-[#0B1120] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.45)] sm:p-9">
             <div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#0B4DFF]">
-                <ShieldCheck className="h-6 w-6" aria-hidden="true" />
-              </span>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-100 bg-blue-50 text-[#0B4DFF]">
+                  <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                  01 / SECURITY DEPOSIT
+                </span>
+              </div>
 
-              <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                01 / SECURITY DEPOSIT
-              </p>
-
-              <h3 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#0B1120] sm:text-[26px]">
+              <h3 className="mt-7 text-2xl font-extrabold tracking-[-0.025em] text-[#0B1120] sm:text-[26px]">
                 A buffer for unexpected delays.
               </h3>
 
@@ -50,27 +57,29 @@ export function LandingProtectionSection() {
               </p>
             </div>
 
-            <div className="mt-8 flex items-center gap-2.5 border-t border-slate-100 pt-5 text-xs font-semibold text-slate-500 sm:text-sm">
-              <span
+            <div className="mt-8 flex items-center gap-2 border-t border-slate-100 pt-5 text-xs font-semibold text-slate-600 sm:text-sm">
+              <Check
+                className="h-4 w-4 shrink-0 text-[#0B4DFF]"
+                strokeWidth={2.5}
                 aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full bg-[#38BDF8]"
               />
               Agreed before the circle becomes active
             </div>
           </article>
 
-          {/* Card 2: Payout Holdback (Deep Ink Navy) */}
-          <article className="flex flex-col justify-between rounded-3xl border border-white/10 bg-[#0B1120] p-7 text-white shadow-xl shadow-slate-900/15 sm:p-9">
+          {/* Card 2: Payout Holdback (Carbon Navy with Sky Accent Edge) */}
+          <article className="flex flex-col justify-between rounded-3xl border border-white/10 border-t-2 border-t-[#38BDF8] bg-[#101A2F] p-7 text-white ring-1 ring-inset ring-white/[0.05] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.55)] sm:p-9">
             <div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#16223A] text-[#38BDF8]">
-                <Wallet className="h-6 w-6" aria-hidden="true" />
-              </span>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#16233E] text-[#38BDF8]">
+                  <Wallet className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                  02 / PAYOUT HOLDBACK
+                </span>
+              </div>
 
-              <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                02 / PAYOUT HOLDBACK
-              </p>
-
-              <h3 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white sm:text-[26px]">
+              <h3 className="mt-7 text-2xl font-extrabold tracking-[-0.025em] text-white sm:text-[26px]">
                 Protection that follows your payout.
               </h3>
 
@@ -82,20 +91,21 @@ export function LandingProtectionSection() {
               </p>
             </div>
 
-            <div className="mt-8 flex items-center gap-2.5 border-t border-white/10 pt-5 text-xs font-semibold text-slate-300 sm:text-sm">
-              <span
+            <div className="mt-8 flex items-center gap-2 border-t border-white/10 pt-5 text-xs font-semibold text-slate-300 sm:text-sm">
+              <Check
+                className="h-4 w-4 shrink-0 text-[#38BDF8]"
+                strokeWidth={2.5}
                 aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full bg-[#38BDF8]"
               />
               Released according to agreed conditions
             </div>
           </article>
         </div>
 
-        {/* Clean info disclaimer bar */}
-        <div className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2.5 px-2 text-xs leading-relaxed text-slate-500 sm:items-center sm:text-sm">
+        {/* Clean architectural disclaimer bar */}
+        <div className="mx-auto mt-8 flex max-w-3xl items-start justify-center gap-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-3.5 text-xs leading-relaxed text-slate-400 sm:items-center sm:text-sm">
           <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#0B4DFF] sm:mt-0"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#38BDF8] sm:mt-0"
             aria-hidden="true"
           />
           <p>
