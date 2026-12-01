@@ -49,7 +49,7 @@ export function LandingSyncSection() {
           <div className="lg:col-span-7">
             <div className="rounded-3xl border border-[#0B4DFF]/10 bg-[#F7F9FF] p-4 shadow-[0_18px_48px_-18px_rgba(11,77,255,0.18)] sm:p-6">
               <div className="mb-3.5 flex items-center justify-between px-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                <span className="text-slate-300">PRODUCT PREVIEW</span>
+                <span className="text-slate-600">PRODUCT PREVIEW</span>
                 <span>ILLUSTRATIVE DATA</span>
               </div>
 
@@ -57,14 +57,14 @@ export function LandingSyncSection() {
                 {/* Circle identity */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#38BDF8]/20 bg-[#38BDF8]/10 font-display text-sm font-bold text-[#38BDF8]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50/80 font-display text-sm font-bold text-[#0B4DFF]">
                       FC
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-white sm:text-lg">
+                      <h3 className="text-base font-bold text-[#0B1120] sm:text-lg">
                         Founders Savings Circle
                       </h3>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-500">
                         Monthly · Created by David
                       </p>
                     </div>
@@ -76,18 +76,18 @@ export function LandingSyncSection() {
                 </div>
 
                 {/* Pool per round + Members */}
-                <div className="flex items-end justify-between gap-4 border-b border-white/[0.07] pb-5">
+                <div className="flex items-end justify-between gap-4 border-b border-slate-100 pb-5">
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                       POOL PER ROUND
                     </p>
-                    <p className="mt-1 font-display text-3xl font-extrabold tracking-[-0.03em] text-white tabular-nums sm:text-[34px]">
+                    <p className="mt-1 font-display text-3xl font-extrabold tracking-[-0.03em] text-[#0B1120] tabular-nums sm:text-[34px]">
                       ₦300,000
                       <span className="text-lg font-bold text-slate-400">.00</span>
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-extrabold text-white tabular-nums">
+                    <p className="text-lg font-extrabold text-[#0B1120] tabular-nums">
                       6/6
                     </p>
                     <p className="text-xs text-slate-500">Members</p>
@@ -117,20 +117,20 @@ export function LandingSyncSection() {
                 </div>
 
                 {/* Circle progress inner ledger box */}
-                <div className="rounded-xl border border-white/[0.07] bg-[#0B1120]/60 p-3.5 sm:p-4">
+                <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5 sm:p-4">
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-white">Circle progress</span>
+                    <span className="text-[#0B1120]">Circle progress</span>
                     <span className="text-[#0B4DFF] tabular-nums">50%</span>
                   </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
                     <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#0B4DFF] to-[#38BDF8]" />
                   </div>
                 </div>
 
                 {/* Contribution status */}
-                <div className="flex flex-col justify-between gap-3 border-t border-white/[0.07] pt-4 sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
                   <div>
-                    <p className="text-xs font-bold text-white">
+                    <p className="text-xs font-bold text-[#0B1120]">
                       Contribution status
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
@@ -145,7 +145,7 @@ export function LandingSyncSection() {
                         className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                           member.paid
                             ? "border border-sky-200 bg-sky-50 text-[#0B4DFF]"
-                            : "border border-dashed border-white/15 bg-white/[0.04] text-slate-400"
+                            : "border border-dashed border-slate-300 bg-slate-50 text-slate-400"
                         }`}
                       >
                         {member.initial}
@@ -155,7 +155,7 @@ export function LandingSyncSection() {
                 </div>
 
                 {/* Upcoming payout */}
-                <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+                <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                   <div className="flex items-center gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50/70 text-[#0B4DFF]">
                       <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -164,13 +164,13 @@ export function LandingSyncSection() {
                       <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                         UPCOMING PAYOUT
                       </p>
-                      <p className="text-sm font-bold text-white tabular-nums">
+                      <p className="text-sm font-bold text-[#0B1120] tabular-nums">
                         December 15
                       </p>
                     </div>
                   </div>
 
-                  <span className="rounded-lg border border-[#38BDF8]/20 bg-[#38BDF8]/10 px-3 py-1 text-xs font-semibold text-[#38BDF8] tabular-nums">
+                  <span className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0B4DFF] tabular-nums">
                     Round 3
                   </span>
                 </div>

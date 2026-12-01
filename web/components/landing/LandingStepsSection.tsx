@@ -52,11 +52,11 @@ export function LandingStepsSection() {
                     v1
                   </span>
                 </div>
-                <div className="mt-3 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-2">
+                <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-2">
                   <p className="text-[9px] font-medium text-slate-400">
                     Circle name
                   </p>
-                  <p className="text-xs font-semibold text-white">
+                  <p className="text-xs font-semibold text-[#0B1120]">
                     My Savings Circle
                   </p>
                 </div>
@@ -89,7 +89,7 @@ export function LandingStepsSection() {
             <div className="mt-5 flex h-48 flex-col justify-center rounded-2xl border border-[#0B4DFF]/10 bg-[#EDF3FF] p-4">
               <div className="rounded-xl border border-[#0B4DFF]/10 bg-white p-3.5 shadow-xs">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <p className="text-xs font-bold text-white">Payout order</p>
+                  <p className="text-xs font-bold text-[#0B1120]">Payout order</p>
                   <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-[9px] font-semibold text-[#0B4DFF]">
                     Locked
                   </span>
@@ -164,7 +164,7 @@ export function LandingStepsSection() {
                 <p className="mt-2 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-600">
                   PAYOUT COMPLETE
                 </p>
-                <p className="mt-0.5 font-display text-xl font-extrabold tracking-[-0.02em] text-white tabular-nums">
+                <p className="mt-0.5 font-display text-xl font-extrabold tracking-[-0.02em] text-[#0B1120] tabular-nums">
                   ₦300,000<span className="text-xs font-bold text-slate-400">.00</span>
                 </p>
                 <p className="mt-0.5 text-[10px] text-slate-400">
