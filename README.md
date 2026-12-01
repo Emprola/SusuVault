@@ -15,7 +15,7 @@
 | Pitch Deck                           | [https://docs.google.com/presentation/d/1YTl3MYY83cDZAEnD023E6pFKNWuwgfKs/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true](https://docs.google.com/presentation/d/1YTl3MYY83cDZAEnD023E6pFKNWuwgfKs/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true) |
 | Product Roadmap                      | [https://docs.google.com/presentation/d/1W9jCBz-GAEp9PFNnXAU5d_iWcZlI2BzH/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true](https://docs.google.com/presentation/d/1W9jCBz-GAEp9PFNnXAU5d_iWcZlI2BzH/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true) |
 | Business Model                       | [https://docs.google.com/presentation/d/1IKWKtQN2RNO7vtxuzFtlpUkLAMD1O8_A/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true](https://docs.google.com/presentation/d/1IKWKtQN2RNO7vtxuzFtlpUkLAMD1O8_A/edit?usp=drive_link&ouid=103134396079001657471&rtpof=true&sd=true) |
-| Demo Video                           | Pending final recording                                                                                                                                                                                                                                                                  |
+| Demo Video                           | https://youtu.be/QAprwI2MD-U?si=TrmpK-vVwAVnUBww                                                                                                                                                                                                                                         |
 
 ## The problem and our approach
 

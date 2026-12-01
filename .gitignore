@@ -20,3 +20,9 @@ Thumbs.db
 *.log
 project_context.md
 PRODUCTION_READINESS_REVIEW.md
+
+.agents/
+
+skills-lock.json
+
+brag-output/
